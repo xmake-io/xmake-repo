@@ -6,6 +6,7 @@ package("mimalloc")
     set_urls("https://github.com/microsoft/mimalloc/archive/refs/tags/$(version).zip",
              "https://github.com/microsoft/mimalloc.git")
 
+    add_versions("v3.7.1", "0237a344696aad2742adf8bded9ef351b42e57d70b65524c6dcca01919725cf9")
     add_versions("v3.6.1", "e260cf2fb7def925b3199c3ce881f81dbdc135c01092aee0e0002538a3ac8593")
     add_versions("v3.5.3", "97e672db18c36093378e30cc234f4625ad37b95ca9a270336752d3f3011323e9")
     add_versions("v3.5.0", "3590f85899561c005a5aacd756a3b555c731a700dc70c87f1642030a57653007")
