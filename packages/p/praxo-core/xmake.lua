@@ -4,8 +4,7 @@ package("praxo-core")
     set_license("MIT")
 
     add_urls("https://github.com/axisvela/praxo-core/archive/refs/tags/c/v$(version).tar.gz")
-    add_versions("0.13.0", "ec14a35a635da7569ccc3d3a986cfbcd93d210c2a8e1c74f078654b18c92b136")
-    add_patches("0.13.0", "patches/0.13.0/mingw-time.patch", "a568b06946594effec7dca08f440ecdf09a2b788ddc9c79f95a05cc3b45ffe6a")
+    add_versions("0.15.0", "c844c0757a1e9eb7e4f7ab483836f16438bceb189adcf0eeee35a21f4c388691")
 
     add_configs("shared", {description = "Build shared library.", default = false, type = "boolean", readonly = true})
 
