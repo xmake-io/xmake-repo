@@ -6,6 +6,7 @@ package("aws-lc")
     add_urls("https://github.com/aws/aws-lc/archive/refs/tags/$(version).tar.gz",
              "https://github.com/aws/aws-lc.git")
 
+    add_versions("v5.15.0", "66e7132566cf2356b16ae79a9b57ea7a75ad6d65a41408753b08569c7db02921")
     add_versions("v5.12.0", "52c7f98ffd296d267cc015ad4653d1ffae399db65b14421da4f5f7efc44becd2")
     add_versions("v5.11.0", "8cb24c6e6be1fa7ff05075c4560ca8b537a7ef48f9e6f465af4ea455794d74f4")
     add_versions("v5.8.0", "04d9aa258641265099a3b1fbd37a21866e942943e16619087bf79c0b6e08f64e")
