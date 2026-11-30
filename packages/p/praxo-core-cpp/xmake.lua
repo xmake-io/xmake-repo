@@ -4,6 +4,7 @@ package("praxo-core-cpp")
     set_license("MIT")
 
     add_urls("https://github.com/axisvela/praxo-core/archive/refs/tags/cpp/v$(version).tar.gz")
+    add_versions("0.12.0", "bcc58f111f0d835992b8199d5532436f572ce57909ab70f25a54d1ce9cf463af")
     add_versions("0.9.0", "1aa9b3a2ec53572efb1c5c6f70c10f8ecb851a3d7aaeec926d6638c1deb7ff20")
 
     add_configs("shared", {description = "Build shared library.", default = false, type = "boolean", readonly = true})
