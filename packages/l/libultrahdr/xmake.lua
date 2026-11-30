@@ -6,7 +6,8 @@ package("libultrahdr")
 	add_urls("https://github.com/google/libultrahdr/archive/refs/tags/$(version).tar.gz",
 			 "https://github.com/google/libultrahdr.git")
 
-	add_versions("v1.4.0", "e7e1252e2c44d8ed6b99ee0f67a3caf2d8a61c43834b13b1c3cd485574c03ab9")
+	add_versions("v2.0.2", "aa8d193bb887c348c419780511dd03b374f4e07af8812b6d3f80c8537cf1ef2c")
+    add_versions("v1.4.0", "e7e1252e2c44d8ed6b99ee0f67a3caf2d8a61c43834b13b1c3cd485574c03ab9")
 	add_patches("v1.4.0", "patches/1.4.0/install.patch", "9a8b62da3be97e24b6bc54e64b37f7440d3adbc5a6f9e6759d54a4be00a17095")
 
 	add_configs("gles", {description = "Build with GPU acceleration.", default = false, type = "boolean"})
