@@ -52,6 +52,10 @@ package("ngtcp2")
         if openssl then
             local openssl_dep = package:dep(openssl)
             table.insert(configs, "-DENABLE_OPENSSL=ON")
+            if openssl_dep and openssl_dep:version() and openssl_dep:version():ge("3.5.0") then
+                -- OpenSSL >= 3.5 always provides this API; the static-link probe can misreport its absence.
+                table.insert(configs, "-DHAVE_SSL_SET_QUIC_TLS_CBS=1")
+            end
             if package:is_plat("bsd") and openssl_dep and not openssl_dep:config("shared") then
                 -- The QUIC API probe links static libssl and libcrypto.
                 table.insert(configs, "-DOPENSSL_USE_STATIC_LIBS=TRUE")
