@@ -19,6 +19,10 @@ package("praxo-core")
         add_syslinks("m")
     end
 
+    if is_plat("linux", "bsd") then
+        add_syslinks("pthread")
+    end
+
     if on_check then
         on_check("android", function (package)
             local ndk_sdkver = package:toolchain("ndk"):config("ndk_sdkver")
