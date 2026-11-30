@@ -16,7 +16,7 @@ package("praxo-core-cpp")
         add_syslinks("pthread")
     end
 
-    on_install(function (package)
+    on_install("!wasm", function (package)
         os.cd("language/cpp")
         if package:version() and package:version():eq("0.9.0") then
             -- Avoid an ADL collision with std::visit in older libc++ versions.
