@@ -11,7 +11,7 @@ package("quickfix")
     add_configs("mysql",      {description = "Enable MySQL message store.", default = false, type = "boolean"})
     add_configs("postgresql", {description = "Enable PostgreSQL message store.", default = false, type = "boolean"})
 
-    if is_plat("windows", "mingw", "msys") then
+    if is_plat("windows") then
         add_configs("shared", {description = "Build shared library.", default = false, type = "boolean", readonly = true})
     end
 
@@ -27,19 +27,14 @@ package("quickfix")
         if package:config("postgresql") then
             package:add("deps", "libpq")
         end
-        if package:is_plat("windows", "mingw", "msys") then
+        if package:is_plat("windows") then
             package:add("syslinks", "ws2_32", "crypt32")
         elseif package:is_plat("linux", "bsd", "macosx") then
             package:add("syslinks", "pthread")
         end
     end)
 
-    on_install("windows", "linux", "macosx|native", "bsd", "mingw", "msys", function (package)
-        if package:is_plat("mingw", "msys") then
-            -- CMake does not generate this header for MinGW, but Utility.h includes it.
-            io.writefile("src/C++/Allocator.h", "")
-        end
-
+    on_install("windows", "linux", "macosx|native", "bsd", function (package)
         local configs = {}
         table.insert(configs, "-DCMAKE_BUILD_TYPE=" .. (package:is_debug() and "Debug" or "Release"))
         table.insert(configs, "-DQUICKFIX_SHARED_LIBS=" .. (package:config("shared") and "ON" or "OFF"))
