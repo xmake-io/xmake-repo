@@ -10,6 +10,7 @@ package("stringzilla")
     add_configs("cpp", {description = "Enable C++ support.", default = true, type = "boolean"})
     add_configs("stringzillas", {description = "Enable advanced API support.", default = false, type = "boolean"})
 
+    add_versions("v5.3.2", "c64f6359015205f6a492fecfbc6f092e5ae45b54ce44998c4a96f9e1e91a88ae")
     add_versions("v5.1.2", "4dfb85a63af83c46509b7cbdfa331256f7d34c3c7a199afd5871ed7df0700c8e")
     add_versions("v4.6.2", "e950b95383858f643d85088e8eeb26bc0ef32f3c9b37a65b5c499ab3a6c51970")
     add_versions("v4.6.1", "13d92f35e17bfca8d1a657e1f52d7da1b4c5986de023de04afb546e64e7ec307")
