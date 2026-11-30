@@ -13,7 +13,9 @@ package("praxo-core")
     add_deps("cmake")
     add_links("praxo_core")
 
-    if not is_plat("windows", "mingw") then
+    if is_plat("windows", "mingw") then
+        add_syslinks("bcrypt")
+    else
         add_syslinks("m")
     end
 
