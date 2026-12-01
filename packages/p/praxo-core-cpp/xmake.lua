@@ -18,10 +18,8 @@ package("praxo-core-cpp")
 
     on_install("!wasm", function (package)
         os.cd("language/cpp")
-        if package:version() and package:version():eq("0.9.0") then
-            -- Avoid an ADL collision with std::visit in older libc++ versions.
-            io.replace("src/jsonschema.cpp", "visit(", "visit_schema(", {plain = true})
-        end
+        -- Avoid an ADL collision with std::visit in older libc++ versions.
+        io.replace("src/jsonschema.cpp", "visit(", "visit_schema(", {plain = true})
         import("package.tools.cmake").install(package, {"-DBUILD_TESTING=OFF"})
     end)
 
