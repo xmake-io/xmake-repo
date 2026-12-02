@@ -6,6 +6,7 @@ package("iniparser")
     add_urls("https://github.com/ndevilla/iniparser/archive/refs/tags/$(version).tar.gz",
              "https://github.com/ndevilla/iniparser.git")
 
+    add_versions("v4.3.2", "e9eb6be555c30fbef87e5a07333fcff6ef8c5bbbdc5710321bbad7ebae0612a7")
     add_versions("v4.2.6", "a0bd370713a744b1fa8ec27bba889ebf9dbd43060ec92e07fbe91fb43e3cb3ac")
 
     on_install(function (package)
