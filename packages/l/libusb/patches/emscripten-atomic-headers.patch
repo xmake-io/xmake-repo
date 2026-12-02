@@ -1,0 +1,26 @@
+diff --git a/libusb/os/emscripten_webusb.cpp b/libusb/os/emscripten_webusb.cpp
+--- a/libusb/os/emscripten_webusb.cpp
++++ b/libusb/os/emscripten_webusb.cpp
+@@ -33,14 +33,16 @@ static_assert((__EMSCRIPTEN_major__ * 100 * 100 + __EMSCRIPTEN_minor__ * 100 +
+ #include <type_traits>
+ #include <utility>
+-
++
+-#include "libusbi.h"
+-
+-using namespace emscripten;
+-
+ #ifdef _REENTRANT
+ #include <emscripten/proxying.h>
+ #include <emscripten/threading.h>
+ #include <pthread.h>
++#endif
++
++#include "libusbi.h"
++
++using namespace emscripten;
+-
++
++#ifdef _REENTRANT
+ static ProxyingQueue queue;
+ #endif
