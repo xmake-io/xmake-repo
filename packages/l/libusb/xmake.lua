@@ -15,6 +15,8 @@ package("libusb")
     add_resources(">=1.0.26", "libusb-cmake", "https://github.com/libusb/libusb-cmake.git", "c8477c10ac2ac6b1718d4d498e102b9f18b776f5")
 
     add_patches("v1.0.26", "patches/windows-add-clock-gettime-check.patch", "38cc23fd5a9c2445951dbe6c6f19e677d333f82332ff5be18a4f362637265f0d")
+    -- https://github.com/libusb/libusb/commit/9b2913977f7af7354301badd7412a910c510e178
+    add_patches(">=1.0.27 <=1.0.30", "patches/emscripten-atomic-headers.patch", "e766201e8477a401ae60a281ab5547167c63e10bc3382d027221a6f2a1904fbe")
 
     if is_plat("macosx") then
         add_extsources("brew::libusb")
@@ -37,6 +39,7 @@ package("libusb")
     add_deps("cmake")
     if is_plat("linux", "cross") then
         add_deps("eudev")
+        add_syslinks("udev")
     end
 
     add_includedirs("include", "include/libusb-1.0")
