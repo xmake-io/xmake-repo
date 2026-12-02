@@ -37,6 +37,7 @@ package("libusb")
     add_deps("cmake")
     if is_plat("linux", "cross") then
         add_deps("eudev")
+        add_syslinks("udev")
     end
 
     add_includedirs("include", "include/libusb-1.0")
