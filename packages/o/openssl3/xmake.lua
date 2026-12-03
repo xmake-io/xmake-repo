@@ -137,6 +137,12 @@ package("openssl3")
             table.insert(configs, "no-makedepend")
         end
 
+        if package:is_arch("arm64") then
+            -- With /Gs0, MSVC can call __chkstk before saving LR in an ARM64 prologue; the function then returns
+            -- into itself (seen in tls_parse_all_extensions). Use the default 4 KiB probe threshold instead.
+            io.replace("Configurations/10-main.conf", "/Gs0 /GF /Gy", "/Gs4096 /GF /Gy", {plain = true})
+        end
+
         if package:is_debug() then
             table.insert(configs, "/FS")
         else
