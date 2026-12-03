@@ -23,6 +23,12 @@ package("celero")
         end
     end)
 
+    if on_check then
+        on_check("wasm", function (package)
+            raise("package(celero): wasm is not supported because sysinfo() is unavailable.")
+        end)
+    end
+
     on_install("!bsd", function (package)
         local configs = {"-DCELERO_TREAT_WARNINGS_AS_ERRORS=OFF", "-DCELERO_ENABLE_WARNINGS_AS_ERRORS=OFF"}
         table.insert(configs, "-DCMAKE_BUILD_TYPE=" .. (package:debug() and "Debug" or "Release"))
