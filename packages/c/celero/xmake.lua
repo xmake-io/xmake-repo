@@ -6,6 +6,7 @@ package("celero")
     add_urls("https://github.com/DigitalInBlue/Celero/archive/refs/tags/$(version).tar.gz",
              "https://github.com/DigitalInBlue/Celero.git")
 
+    add_versions("v2.11.0", "c01aca0d991331e5f96804ba8e5e1abf1c4209b012a1ebe8b98df76e0478f87b")
     add_versions("v2.10.0", "166f73a1f450396238074c7444e3295082bdda875355c62e1863af12a83be8fa")
     add_versions("v2.9.1", "c857d1fa7b20943bcec78ae043686cf77c9447d72537d8d2ba142531bfdc8fad")
     add_versions("v2.9.0", "d59df84696e0dd58022d2c42837362c06eba6d1e29bac61f7b3143bc73d779e5")
@@ -21,6 +22,12 @@ package("celero")
             package:add("defines", "CELERO_STATIC")
         end
     end)
+
+    if on_check then
+        on_check("wasm", function (package)
+            raise("package(celero): wasm is not supported because sysinfo() is unavailable.")
+        end)
+    end
 
     on_install("!bsd", function (package)
         local configs = {"-DCELERO_TREAT_WARNINGS_AS_ERRORS=OFF", "-DCELERO_ENABLE_WARNINGS_AS_ERRORS=OFF"}
