@@ -6,6 +6,7 @@ package("libzchunk")
     add_urls("https://github.com/zchunk/zchunk/archive/refs/tags/$(version).tar.gz",
              "https://github.com/zchunk/zchunk.git")
 
+    add_versions("1.5.5", "2ab8ef54475aa2b2c0120fc6ae6d0788e0c3d4d4b671985edc6a19c8096a02cc")
     add_versions("1.5.4", "7e4515412a331b31ebfaef91978c01e937fc907149fd1ab21a4661f4e3799cee")
     add_versions("1.5.3", "832381dafe192109742c141ab90a6bc0a9d7e9926a4bafbdf98f596680da2a95")
     add_versions("1.5.2", "b7346d950fec2e0c72761f2a9148b0ece84574c49076585abf4bebd369cd4c60")
