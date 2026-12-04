@@ -4,6 +4,7 @@ package("itk")
     set_license("Apache-2.0")
 
     add_urls("https://github.com/InsightSoftwareConsortium/ITK/releases/download/v$(version)/InsightToolkit-$(version).tar.gz")
+    add_versions("5.4.8", "f4f6900f5049c3dbdf5d717798615615b21efc20bab883daf4498905c6712824")
     add_versions("5.4.7", "4907033e0e93fb04734df8556b88a670ba630b4f42b52e9f25ed4d084a7ab925")
     add_versions("5.4.6", "1177567965a2522c53f7c77ed222afd619262f508caaf026646b21e275971e95")
     add_versions("5.4.5", "ecab9119664e2571b90740ba9ab3ca11cb46942dbd7bb87c0de5bb15309a36c9")
