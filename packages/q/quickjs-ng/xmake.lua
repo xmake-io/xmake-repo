@@ -6,6 +6,7 @@ package("quickjs-ng")
     add_urls("https://github.com/quickjs-ng/quickjs/archive/refs/tags/$(version).tar.gz",
              "https://github.com/quickjs-ng/quickjs.git", {submodules = false})
 
+    add_versions("v0.18.0", "28bcd89aa3683fd2a946537e5ce3f11cc46b5cbf3383c7561aaef3df5ff9f1dd")
     add_versions("v0.15.1", "c4e813951b7c46845096a948e978c620b11ab4cf5fd622ca09c727ec31f42623")
     add_versions("v0.15.0", "d65f951fa9d347a912a53ec2c151bd0ac79bf73d445788e67670ca1b894c67c4")
     add_versions("v0.14.0", "928e9406addd99eb8623348f2cfcd916eade9a263c60d42be79bc7aee4ee8453")
