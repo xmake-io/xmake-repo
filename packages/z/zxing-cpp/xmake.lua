@@ -6,6 +6,7 @@ package("zxing-cpp")
     add_urls("https://github.com/zxing-cpp/zxing-cpp/archive/refs/tags/$(version).tar.gz",
              "https://github.com/zxing-cpp/zxing-cpp.git", {submodules = false})
 
+    add_versions("v3.2.0", "0cf0921252cfdff4efacdeb2825429db3ca92b3aa5876c757c7495bb312768b6")
     add_versions("v3.1.1", "7286b1e6ade66fe82b7c8208b4595deeb55d6486b410834fdc65702f46650542")
     add_versions("v3.0.2", "b063dacf384c7bb93ab2c3eea247cc06b4525330f0efa631907aa3029f7e2144")
     add_versions("v2.3.0", "64e4139103fdbc57752698ee15b5f0b0f7af9a0331ecbdc492047e0772c417ba")
