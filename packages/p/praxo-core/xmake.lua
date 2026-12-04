@@ -6,6 +6,7 @@ package("praxo-core")
     add_urls("https://github.com/axisvela/praxo-core/archive/refs/tags/c/v$(version).tar.gz")
     add_versions("0.16.0", "9942a9fce2f80145d8411138da53ff9dcf32027526fa7b2a6d6d8f47abf186c7")
     add_versions("0.13.0", "ec14a35a635da7569ccc3d3a986cfbcd93d210c2a8e1c74f078654b18c92b136")
+    add_versions("0.17.0", "4cee7e8039dc6907fff62739bb00bf737960fec34c9cc76b8a93fee0c02ffa03")
     add_patches("0.13.0", "patches/0.13.0/mingw-time.patch", "a568b06946594effec7dca08f440ecdf09a2b788ddc9c79f95a05cc3b45ffe6a")
 
     add_configs("shared", {description = "Build shared library.", default = false, type = "boolean", readonly = true})
