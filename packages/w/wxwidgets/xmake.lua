@@ -169,11 +169,11 @@ package("wxwidgets")
             table.insert(configs, "-DwxBUILD_DEBUG_LEVEL=2")
         end
         table.insert(configs, "-DBUILD_SHARED_LIBS=" .. (package:config("shared") and "ON" or "OFF"))
+        local opt = {}
         if package:has_tool("cc", "clang", "clangxx", "clang_cl", "clang-cl") then
             opt.cxflags = {"-UCATCH_AND_RETHROW_FORCED_UNWIND"}
-            opt.jobs = ci_is_running() and 1 or nil
         end
-
+        opt.jobs = ci_is_running() and 1 or nil
         import("package.tools.cmake").install(package, configs, opt)
         local version = package:version()
         local subdir = "wx-" .. version:major() .. "." .. version:minor()
