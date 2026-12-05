@@ -6,6 +6,7 @@ package("minio-cpp")
     add_urls("https://github.com/minio/minio-cpp/archive/refs/tags/$(version).tar.gz",
              "https://github.com/minio/minio-cpp.git")
 
+    add_versions("v1.0.1", "f402f143580b5d2298512ce818c54e40a5561de617ccecfd6f4c0d4849ff2bad")
     add_versions("v0.4.0", "31cca03d32a3a27955d21764e3719097895f243f3b3add932f3c207758624eda")
     add_versions("v0.3.0", "da0f2f54bf169ad9e5e9368cc9143df4db056fc5c05bb55d8c1d9065e7211f7c")
 
