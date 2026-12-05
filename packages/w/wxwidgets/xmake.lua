@@ -150,6 +150,12 @@ package("wxwidgets")
             wprint("cmake may not find Cmath detail in https://github.com/prusa3d/PrusaSlicer/issues/12169\n")
         end
 
+        if package:version() and package:version():le("3.2.5") then
+            -- Scintilla uses std::fill without including <algorithm>.
+            io.replace("src/stc/scintilla/src/SplitVector.h", "#define SPLITVECTOR_H",
+                       "#define SPLITVECTOR_H\n\n#include <algorithm>", {plain = true})
+        end
+
         io.replace("build/cmake/modules/FindGTK3.cmake", "FIND_PACKAGE_HANDLE_STANDARD_ARGS(GTK3 DEFAULT_MSG GTK3_INCLUDE_DIRS GTK3_LIBRARIES VERSION_OK)", 
                                                          [[FIND_PACKAGE_HANDLE_STANDARD_ARGS(GTK3 DEFAULT_MSG GTK3_INCLUDE_DIRS GTK3_LIBRARY_DIRS GTK3_LIBRARIES VERSION_OK)]], {plain = true})
         local configs = {"-DwxBUILD_TESTS=OFF",
