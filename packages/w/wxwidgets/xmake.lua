@@ -170,8 +170,8 @@ package("wxwidgets")
         end
         table.insert(configs, "-DBUILD_SHARED_LIBS=" .. (package:config("shared") and "ON" or "OFF"))
         local opt = {}
-        if package:has_tool("cc", "clang", "clangxx", "clang_cl", "clang-cl") then
-            opt.cxflags = {"-UCATCH_AND_RETHROW_FORCED_UNWIND"}
+        if package:is_plat("linux") and package:has_tool("cc", "clang", "clangxx", "clang_cl") then
+            table.insert(configs, "-DHAVE_ABI_FORCEDUNWIND=OFF")
         end
         opt.jobs = ci_is_running() and 1 or nil
         import("package.tools.cmake").install(package, configs, opt)
