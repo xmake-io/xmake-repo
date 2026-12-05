@@ -169,6 +169,9 @@ package("wxwidgets")
             table.insert(configs, "-DwxBUILD_DEBUG_LEVEL=2")
         end
         table.insert(configs, "-DBUILD_SHARED_LIBS=" .. (package:config("shared") and "ON" or "OFF"))
+        if package:has_tool("cc", "clang", "clangxx", "clang_cl", "clang-cl") then
+            table.insert(configs, [[-DCMAKE_CXX_FLAGS="-UCATCH_AND_RETHROW_FORCED_UNWIND"]])
+        end
 
         import("package.tools.cmake").install(package, configs, {jobs = ci_is_running() and 1 or nil})
         local version = package:version()
