@@ -6,6 +6,7 @@ package("manifold")
     set_urls("https://github.com/elalish/manifold/archive/refs/tags/$(version).tar.gz",
              "https://github.com/elalish/manifold.git")
 
+    add_versions("v3.5.5", "e4542acaa8852e7151928a78f908711bf30f4da5132c0f735f1ba739997e19d1")
     add_versions("v3.5.3", "ebdbd7276f2df34690fb7d17d239f265446570152d712f5c951b7729eaa1f72f")
     add_versions("v3.5.2", "35cb5e0d78882f461ec39b17d8f09c2aceca761356f3ce948e3f3908289b8f2e")
     add_versions("v3.5.1", "1b42f28d7c1c6d07df7244ca22cb7d82de980899001969c9985c2662a77eb43c")
