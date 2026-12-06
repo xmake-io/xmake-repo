@@ -10,21 +10,23 @@ package("iniparser")
     add_versions("v4.2.6", "a0bd370713a744b1fa8ec27bba889ebf9dbd43060ec92e07fbe91fb43e3cb3ac")
 
     on_install(function (package)
-        if os.isfile("cmake/version.h.in") then
-            local major, minor, patch = io.readfile("CMakeLists.txt"):match("VERSION%s+(%d+)%.(%d+)%.(%d+)")
-            assert(major and minor and patch, "package(iniparser): cannot determine upstream version")
-            local version_header = io.readfile("cmake/version.h.in")
-            version_header = version_header:gsub("@PROJECT_VERSION_MAJOR@", major)
-            version_header = version_header:gsub("@PROJECT_VERSION_MINOR@", minor)
-            version_header = version_header:gsub("@PROJECT_VERSION_PATCH@", patch)
-            io.writefile("src/version.h", version_header)
-        end
         io.writefile("xmake.lua", [[
             add_rules("mode.release", "mode.debug")
             target("iniparser")
                 set_kind("$(kind)")
                 add_files("src/*.c")
                 add_headerfiles("src/*.h", {prefixdir = "iniparser"})
+                if os.isfile("cmake/version.h.in") then
+                    set_configdir("src")
+                    add_configfiles("cmake/version.h.in", {pattern = "@(PROJECT_VERSION_[A-Z]+)@"})
+                    on_config(function (target)
+                        local major, minor, patch = io.readfile("CMakeLists.txt"):match("VERSION%s+(%d+)%.(%d+)%.(%d+)")
+                        assert(major and minor and patch, "package(iniparser): cannot determine upstream version")
+                        target:set("configvar", "PROJECT_VERSION_MAJOR", tonumber(major))
+                        target:set("configvar", "PROJECT_VERSION_MINOR", tonumber(minor))
+                        target:set("configvar", "PROJECT_VERSION_PATCH", tonumber(patch))
+                    end)
+                end
                 if is_plat("windows") and is_kind("shared") then
                     add_rules("utils.symbols.export_all")
                 end
