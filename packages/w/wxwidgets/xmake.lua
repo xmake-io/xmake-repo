@@ -154,6 +154,8 @@ package("wxwidgets")
             -- Scintilla uses std::fill without including <algorithm>.
             io.replace("src/stc/scintilla/src/SplitVector.h", "#define SPLITVECTOR_H",
                        "#define SPLITVECTOR_H\n\n#include <algorithm>", {plain = true})
+            io.replace("src/stc/scintilla/src/XPM.cxx", "#include <stdexcept>",
+                       "#include <algorithm>\n#include <stdexcept>", {plain = true})
         end
 
         io.replace("build/cmake/modules/FindGTK3.cmake", "FIND_PACKAGE_HANDLE_STANDARD_ARGS(GTK3 DEFAULT_MSG GTK3_INCLUDE_DIRS GTK3_LIBRARIES VERSION_OK)", 
