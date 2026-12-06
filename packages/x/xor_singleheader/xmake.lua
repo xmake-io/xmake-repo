@@ -7,6 +7,7 @@ package("xor_singleheader")
     add_urls("https://github.com/FastFilter/xor_singleheader/archive/refs/tags/$(version).tar.gz",
              "https://github.com/FastFilter/xor_singleheader.git")
 
+    add_versions("v2.2.1", "14b2c578ea8746638158db8e552a0bb1b1a221f269963134e3bc6a8600cce484")
     add_versions("v2.1.0", "8bd366d0e966e5659b35131669cfff31c7beccf74b9c258ea189b45e6592a9d8")
 
     if is_plat("linux", "bsd") then
