@@ -6,6 +6,7 @@ package("dlib")
     add_urls("https://github.com/davisking/dlib/archive/refs/tags/$(version).tar.gz",
              "https://github.com/davisking/dlib.git")
 
+    add_versions("v20.1", "fbbc5f5819c598c54cc682b78813226467f36c0c0ffa19ad527412d87970fdb8")
     add_versions("v20.0.1", "dab5b4ec4b68bd7dc128a1fb7900723f89d2da107e44cd5def7d38fc57252a9d")
     add_versions("v20.0", "705749801c7896f5c19c253b6be639f4cef2c1831a9606955f01b600b3d86d80")
     add_versions("v19.24.9", "65ff8debc3ffea84430bdd4992982082caf505404e16d986b7493c00f96f44e9")
