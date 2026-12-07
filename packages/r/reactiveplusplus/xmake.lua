@@ -7,6 +7,7 @@ package("reactiveplusplus")
     add_urls("https://github.com/victimsnino/ReactivePlusPlus/archive/refs/tags/$(version).tar.gz",
              "https://github.com/victimsnino/ReactivePlusPlus.git")
 
+    add_versions("v2.2.4", "e9b451f34af60927b5dc3737d22999c1b9c0c628a598881aa3bc513c07fbb25d")
     add_versions("v2.2.3", "d66507538e75f61569acbb4d5e26e18adf839791120688693d2fe8da955236ea")
     add_versions("v2.2.2", "54b2bf457996bd3d22e3b33fb98a8d0a3867dfa2d5e23991718dcd94ba6e4157")
     add_versions("v2.1.1", "0b962478d7c973a1f74062ce7f8d24c2fdcd2733031b1f014e65d252d59ebe6a")
