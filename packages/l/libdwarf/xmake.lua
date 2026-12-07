@@ -31,6 +31,14 @@ package("libdwarf")
         add_links("dwarf")
     end
 
+    on_load(function (package)
+        local version = package:version()
+        -- `BUILD_SHARED` / `BUILD_NON_SHARED` are deprecated since 2.3.3
+        if version:ge("2.3.3") then
+            package:add("configs", "shared", {description = "Build shared library.", default = true, type = "boolean", readonly = true})
+        end
+    end)
+
     on_install(function (package)
         if is_plat("windows", "mingw") and not package:config("shared") then
             package:add("defines", "LIBDWARF_STATIC=1")
