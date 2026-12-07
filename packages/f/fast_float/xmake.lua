@@ -7,6 +7,7 @@ package("fast_float")
     add_urls("https://github.com/fastfloat/fast_float/archive/refs/tags/$(version).tar.gz",
              "https://github.com/fastfloat/fast_float.git")
 
+    add_versions("v9.0.0", "cfba46a91942ccf9261a442f3e07b7b3e08f59cf50cbcaeff2c442732f2441d7")
     add_versions("v8.3.3", "4dd695f051893c8218faf2ed9871fa4a4990aa6aee2d3190ed7bfa2e83092245")
     add_versions("v8.3.2", "71bb9e865b888df01351558db5a39586d13ea97ada162156b3a07784d8c1b26b")
     add_versions("v8.3.0", "90485994d0fed61d0693e8dba32c464b0e8adf7f2e7c2efbf5bff0df5ef5b13f")
