@@ -32,7 +32,7 @@ package("pdfhummus")
         add_syslinks("m")
     end
     if is_plat("windows") then
-        add_syslinks("iphlpapi", "ws2_32", "user32", "crypt32", "advapi32")
+        add_syslinks("iphlpapi", "ws2_32", "user32", "crypt32", "advapi32", "bcrypt")
     end
 
     on_load(function (package)
