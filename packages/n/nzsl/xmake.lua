@@ -6,6 +6,7 @@ package("nzsl")
     add_urls("https://github.com/NazaraEngine/ShaderLang/archive/refs/tags/$(version).tar.gz",
              "https://github.com/NazaraEngine/ShaderLang.git")
 
+    add_versions("v1.2.0", "11feef7f076fb015ddefce5cfb8818f42635710b419c5d17e575cc6e7ee3ba0d")
     add_versions("v1.1.6", "265a22a95a86b56a701e6b128571ad3f1fe53a314812e765871bda2e481080ee")
     add_versions("v1.1.5", "0bb19351a931f1269dc3d610dce45ecc94a3663b46bb635b937bfbfb3c740444")
     add_versions("v1.1.4", "3d1580661742f3fc03ca4888280e5aab37e40a62c4c21ba75c8155752853a61c")
@@ -34,6 +35,13 @@ package("nzsl")
     end
 
     if on_check then
+        on_check("android", function (package)
+            import("core.tool.toolchain")
+            local ndk = toolchain.load("ndk", {plat = package:plat(), arch = package:arch()})
+            local ndkver = ndk:config("ndkver")
+            assert(ndkver and tonumber(ndkver) > 25, "package(nzsl): need ndk revision >= 26 for android")
+        end)
+
         on_check("mingw", function (package)
             if package:is_arch("i386", "x86") then
                 -- nzsl relies on fmt that's currently not supported on MinGW 32bits
