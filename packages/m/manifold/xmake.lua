@@ -14,6 +14,8 @@ package("manifold")
     add_versions("v3.3.2", "92a37034c407156f71446f9ca03bd4487adeb1b8246a03d1c047b859b1b9d211")
     add_versions("v3.2.1", "c2fddb0f4b2289caff660b29677883f0324415a9901f8f2aed4c83851f994c13")
 
+    add_patches("3.5.5", "https://github.com/elalish/manifold/commit/9c9104673132bd3b9fccab5eb47b7a95bbdae21c.patch", "c4a6abf7f25ef6169b4de8135a75f9fe0fe10af746969da92699148b24fcd58d")
+
     add_configs("parallel", { description = "Enable parallel processing", default = false, type = "boolean"})
     add_configs("cross_section", { description = "Enable 2d simple operation", default = false, type = "boolean" })
     add_configs("exporter", { description = "Enable exporting models", default = false, type = "boolean" })
