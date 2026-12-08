@@ -35,6 +35,13 @@ package("nzsl")
     end
 
     if on_check then
+        on_check("android", function (package)
+            import("core.tool.toolchain")
+            local ndk = toolchain.load("ndk", {plat = package:plat(), arch = package:arch()})
+            local ndk_sdkver = ndk:config("ndk_sdkver")
+            assert(ndk_sdkver and tonumber(ndk_sdkver) >= 26, "package(nzsl): need ndk api level >= 26 for android")
+        end)
+
         on_check("mingw", function (package)
             if package:is_arch("i386", "x86") then
                 -- nzsl relies on fmt that's currently not supported on MinGW 32bits
