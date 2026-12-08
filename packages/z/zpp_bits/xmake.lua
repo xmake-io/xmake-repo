@@ -7,6 +7,7 @@ package("zpp_bits")
     add_urls("https://github.com/eyalz800/zpp_bits/archive/refs/tags/$(version).tar.gz",
              "https://github.com/eyalz800/zpp_bits.git")
 
+    add_versions("v4.7.7", "cb813308e51ad1922c6578759202927c3efa4588227fd9f182934bf1f38ecd4c")
     add_versions("v4.7.6", "536b40cf921e2a88739668785181f09de1fab4be1b3ca9172f2702fc3700abf9")
     add_versions("v4.7.1", "5d3968dfe19d633b728009a266a92e529ee788ecef8ff82a36a6ec36b03ba514")
     add_versions("v4.7", "e8590ac346d8a4e98c19bcf8f1dd4d4b552f7d27ffbcbe93528fef5cb9efbd97")
