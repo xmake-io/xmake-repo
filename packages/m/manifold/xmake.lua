@@ -6,12 +6,15 @@ package("manifold")
     set_urls("https://github.com/elalish/manifold/archive/refs/tags/$(version).tar.gz",
              "https://github.com/elalish/manifold.git")
 
+    add_versions("v3.5.5", "e4542acaa8852e7151928a78f908711bf30f4da5132c0f735f1ba739997e19d1")
     add_versions("v3.5.3", "ebdbd7276f2df34690fb7d17d239f265446570152d712f5c951b7729eaa1f72f")
     add_versions("v3.5.2", "35cb5e0d78882f461ec39b17d8f09c2aceca761356f3ce948e3f3908289b8f2e")
     add_versions("v3.5.1", "1b42f28d7c1c6d07df7244ca22cb7d82de980899001969c9985c2662a77eb43c")
     add_versions("v3.5.0", "7002091f992c80bec49b69e49c85769d862bb97169781e23b9909a4b72b6a618")
     add_versions("v3.3.2", "92a37034c407156f71446f9ca03bd4487adeb1b8246a03d1c047b859b1b9d211")
     add_versions("v3.2.1", "c2fddb0f4b2289caff660b29677883f0324415a9901f8f2aed4c83851f994c13")
+
+    add_patches("3.5.5", "https://github.com/elalish/manifold/commit/9c9104673132bd3b9fccab5eb47b7a95bbdae21c.patch", "c4a6abf7f25ef6169b4de8135a75f9fe0fe10af746969da92699148b24fcd58d")
 
     add_configs("parallel", { description = "Enable parallel processing", default = false, type = "boolean"})
     add_configs("cross_section", { description = "Enable 2d simple operation", default = false, type = "boolean" })
