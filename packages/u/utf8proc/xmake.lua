@@ -5,6 +5,7 @@ package("utf8proc")
 
     add_urls("https://github.com/JuliaStrings/utf8proc/archive/refs/tags/$(version).tar.gz",
              "https://github.com/JuliaStrings/utf8proc.git")
+    add_versions("v2.12.0", "f564011d38b2888d583d510b08e69ffa15aa117155db1b9b49ef1dfe1fa25111")
     add_versions("v2.11.3", "abfed50b6d4da51345713661370290f4f4747263ee73dc90356299dfc7990c78")
     add_versions("v2.11.2", "a9b8d8fd57fb3aeca2aede62fd58958036d3bd29871afc1b871e3916c48420a7")
     add_versions("v2.11.1", "dc146fd279eacbbf399d3f70932ce66f516aac2d13f8ec2d26a30f8ed70aa5b4")
