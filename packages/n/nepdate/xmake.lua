@@ -6,6 +6,7 @@ package("nepdate")
     add_urls("https://github.com/sanamhub/nepdate-cpp/archive/refs/tags/v$(version).tar.gz",
              "https://github.com/sanamhub/nepdate-cpp.git")
 
+    add_versions("1.0.0", "1f2ca7c15ab572eb56a29db95c0f18614bc5285c109bb7b17540f321cdb36de9")
     add_versions("0.1.0-beta.1", "c2229885a84c0acaf2a59e844598dedf981d4454f7c9d78d651c47a08c4b716d")
 
     add_configs("patro", {description = "Build the compiled nepdate::patro library (tithi, public holidays, events).", default = true, type = "boolean"})
