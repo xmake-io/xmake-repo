@@ -5,6 +5,7 @@ package("pace")
 
     add_urls("https://github.com/TabNahida/PACE/archive/refs/tags/v$(version).tar.gz",
              "https://github.com/TabNahida/PACE.git")
+    add_versions("1.0.0", "0af1f0854d74e16d176fce65557fb277d59b07105288b61ebbd84a18f24fa1c0")
     add_versions("0.6.1", "d321789bc9c4156098ad8f638584a3fb75e880d548f4643d5b60bd6a823712ee")
     add_versions("0.6.0", "0e3ef6b154c0727c4eff241d1ad94df953465848e499d35d121ac04ac81317ec")
     add_versions("0.5.0", "cb5e24bb2fbf0667d5783afa46b9ede52f6dcbf74fb4920551eca0732126423b")
@@ -13,81 +14,248 @@ package("pace")
     add_versions("0.3.0", "b55a2ffeb917295159de7c8e753a7c8735a51a3ab7429612dde1a0f5b526a831")
 
     add_configs("shared", {description = "Build shared libraries.", default = false, type = "boolean", readonly = true})
+    add_configs("cxxstandard", {description = "C++ standard to build PACE with; match the consumer's.", default = "cxx20", values = {"cxx20", "cxx23", "cxxlatest"}})
+    add_configs("http_client", {description = "Enable the unified client for the enabled HTTP protocols (PACE >= 1.0.0).", default = true, type = "boolean"})
     add_configs("http1", {description = "Enable HTTP/1.0 and HTTP/1.1.", default = true, type = "boolean"})
     add_configs("websocket", {description = "Enable WebSocket.", default = true, type = "boolean"})
-    add_configs("tls", {description = "Enable TLS/HTTPS with OpenSSL.", default = false, type = "boolean"})
-    add_configs("dns", {description = "Enable asynchronous DNS with c-ares.", default = false, type = "boolean"})
+    add_configs("tls", {description = "Enable TLS/HTTPS.", default = false, type = "boolean"})
+    add_configs("dns", {description = "Enable the asynchronous DNS resolver.", default = false, type = "boolean"})
+    add_configs("proxy", {description = "Enable SOCKS5 and outbound proxy chains (PACE >= 1.0.0).", default = false, type = "boolean"})
+    add_configs("socks5_gssapi", {description = "Enable GSS-API authentication for SOCKS5, with the proxy (PACE >= 1.0.0).", default = false, type = "boolean"})
     add_configs("modules", {description = "Provide the C++20 named module (PACE >= 0.6.0).", default = false, type = "boolean"})
-    add_configs("quic_backend", {description = "Select the QUIC transport (auto uses the release default).", default = "auto", values = {"auto", "ngtcp2", "openssl"}})
-    add_configs("quic", {description = "Enable QUIC (POSIX only).", default = false, type = "boolean"})
-    add_configs("http2", {description = "Enable HTTP/2 with nghttp2.", default = false, type = "boolean"})
-    add_configs("http3", {description = "Enable HTTP/3 and QUIC (POSIX only).", default = false, type = "boolean"})
+    add_configs("quic_backend", {description = "Select the QUIC transport of PACE 0.x (auto uses the release default).", default = "auto", values = {"auto", "ngtcp2", "openssl"}})
+    add_configs("quic", {description = "Enable QUIC.", default = false, type = "boolean"})
+    add_configs("http2", {description = "Enable HTTP/2.", default = false, type = "boolean"})
+    add_configs("http3", {description = "Enable HTTP/3 and QUIC.", default = false, type = "boolean"})
+    add_configs("crypto", {description = "Select the cryptographic provider (PACE >= 1.0.0).", default = "openssl", values = {"openssl", "aws-lc"}})
+    add_configs("certificate_compression", {description = "TLS 1.3 certificate compression codecs: none, or zlib, brotli and zstd separated by commas (PACE >= 1.0.0).", default = "none", type = "string"})
     add_configs("uring", {description = "Enable the Linux io_uring readiness backend (PACE >= 0.5.0).", default = false, type = "boolean"})
     add_configs("profiling", {description = "Enable intrusive per-thread stage timings.", default = false, type = "boolean"})
 
     on_load(function (package)
-        if package:config("uring") then
-            assert(package:is_plat("linux") and (not package:version() or package:version():ge("0.5.0")),
-                   "package(pace): uring requires Linux and PACE >= 0.5.0")
+        local quic = package:config("quic") or package:config("http3")
+        if package:config("uring") and package:is_plat("linux") then
             package:add("deps", "liburing 2.12")
             package:add("defines", "PACE_HAS_IO_URING")
         end
-        local quic = package:config("quic") or package:config("http3")
-        if quic and package:is_plat("windows", "mingw") then
-            raise("PACE QUIC/HTTP3 currently require a POSIX platform")
-        end
-
-        if package:is_plat("windows") and package:is_arch("arm64") and package:config("tls") then
-            raise("package(pace): Windows ARM64 TLS needs the corrected OpenSSL recipe in the PACE source build; the public openssl3 dependency is not yet compatible")
-        end
-        if package:config("tls") or quic then
-            package:add("deps", "openssl3 3.5.7")
-        end
-        local modern = not package:version() or package:version():ge("0.6.0")
-        if package:config("modules") then
-            assert(modern, "package(pace): named modules require PACE >= 0.6.0")
-            package:add("links", "pace_module")
-        end
-        if quic and package:config("quic_backend") ~= "openssl" then
-            if modern then
-                package:add("deps", "ngtcp2 1.26.0", {configs = {openssl = "openssl3"}})
-                package:add("defines", "PACE_QUIC_NGTCP2")
-            else
-                assert(package:config("quic_backend") == "auto", "package(pace): ngtcp2 requires PACE >= 0.6.0")
-            end
-        end
-        if package:config("dns") then
-            package:add("deps", "c-ares 1.34.8")
-        end
-        if package:config("http2") then
-            package:add("deps", "nghttp2 1.70.0")
-        end
-        if package:config("http3") then
-            package:add("deps", "nghttp3 v1.18.0")
-        end
-
-        -- Static libraries must precede the PACE modules they depend on.
-        for _, name in ipairs({"http3", "http2", "http1", "websocket", "quic", "tls", "dns"}) do
-            if package:config(name) or (name == "quic" and quic) then
-                package:add("links", "pace_" .. name)
-                package:add("defines", "PACE_HAS_" .. name:upper())
-            end
-        end
-        package:add("links", "pace_net", "pace_runtime")
         if package:config("profiling") then
             package:add("defines", "PACE_ENABLE_PROFILING")
         end
+
+        -- 0.x releases use libssl, c-ares, nghttp2, nghttp3 and ngtcp2.
+        if package:version() and package:version():lt("1.0.0") then
+            if package:config("tls") or quic then
+                package:add("deps", "openssl3 3.5.7")
+            end
+            if package:config("modules") then
+                package:add("links", "pace_module")
+            end
+            if quic and package:version():ge("0.6.0") and package:config("quic_backend") ~= "openssl" then
+                package:add("deps", "ngtcp2 1.26.0", {configs = {openssl = "openssl3"}})
+                package:add("defines", "PACE_QUIC_NGTCP2")
+            end
+            if package:config("dns") then
+                package:add("deps", "c-ares 1.34.8")
+            end
+            if package:config("http2") then
+                package:add("deps", "nghttp2 1.70.0")
+            end
+            if package:config("http3") then
+                package:add("deps", "nghttp3 v1.18.0")
+            end
+
+            -- Static libraries must precede the PACE modules they depend on.
+            for _, name in ipairs({"http3", "http2", "http1", "websocket", "quic", "tls", "dns"}) do
+                if package:config(name) or (name == "quic" and quic) then
+                    package:add("links", "pace_" .. name)
+                    package:add("defines", "PACE_HAS_" .. name:upper())
+                end
+            end
+            package:add("links", "pace_net", "pace_runtime")
+            if package:is_plat("windows", "mingw") then
+                package:add("syslinks", "ws2_32", "bcrypt")
+                package:add("defines", "WIN32_LEAN_AND_MEAN", "NOMINMAX", "_WIN32_WINNT=0x0A00")
+            else
+                package:add("syslinks", "pthread")
+            end
+            return
+        end
+
+        -- 1.0 implements TLS, QUIC, HTTP/2, HTTP/3 and DNS itself and takes only libcrypto from the provider.
+        local tls = package:config("tls") or quic
+        local gssapi = package:config("socks5_gssapi")
+        local proxy = package:config("proxy") or gssapi
+        local dns = package:config("dns") or proxy
+        if tls then
+            package:add("deps", package:config("crypto") == "aws-lc" and "aws-lc v5.12.0" or "openssl3 3.5.7")
+            local codecs = {zlib = "zlib v1.3.2", brotli = "brotli v1.2.1", zstd = "zstd v1.5.7"}
+            for _, codec in ipairs(package:config("certificate_compression"):split(",", {plain = true})) do
+                if codecs[codec] then
+                    package:add("deps", codecs[codec])
+                end
+            end
+        end
+
+        local enabled = {
+            module = package:config("modules"),
+            http_client = package:config("http_client") and
+                          (package:config("http1") or package:config("http2") or package:config("http3")),
+            websocket = package:config("websocket"),
+            http1 = package:config("http1"),
+            dns_encrypted = package:config("dns") and tls,
+            proxy = proxy,
+            http3 = package:config("http3"),
+            http2 = package:config("http2"),
+            quic = quic,
+            dns = dns,
+            tls = tls,
+            crypto = tls
+        }
+        -- Static libraries must precede the PACE modules they depend on.
+        for _, name in ipairs({"module", "http_client", "websocket", "http1", "dns_encrypted", "proxy", "http3", "http2",
+                               "quic", "dns", "tls", "crypto"}) do
+            if enabled[name] then
+                package:add("links", "pace_" .. name)
+                if name ~= "module" then
+                    package:add("defines", "PACE_HAS_" .. name:upper())
+                end
+            end
+        end
+        package:add("links", "pace_http", "pace_net", "pace_runtime")
+        if enabled.dns_encrypted then
+            if enabled.http3 or enabled.http2 then
+                package:add("defines", "PACE_HAS_DOH")
+            end
+            if quic then
+                package:add("defines", "PACE_HAS_DOQ")
+            end
+        end
+        if gssapi then
+            package:add("defines", "PACE_HAS_SOCKS5_GSSAPI")
+            if package:is_plat("macosx", "iphoneos") then
+                package:add("frameworks", "GSS")
+            elseif package:is_plat("windows", "mingw") then
+                package:add("syslinks", "secur32")
+            elseif package:is_plat("bsd") then
+                package:add("syslinks", "gssapi")
+            elseif package:is_plat("linux") then
+                package:add("syslinks", "gssapi_krb5")
+            end
+        end
+
+        if package:is_plat("macosx", "iphoneos") then
+            if dns then
+                if package:is_plat("macosx") then
+                    package:add("frameworks", "SystemConfiguration")
+                end
+                package:add("syslinks", "resolv")
+            end
+            if tls then
+                package:add("frameworks", "Security")
+            end
+            if tls or (dns and package:is_plat("macosx")) then
+                package:add("frameworks", "CoreFoundation")
+            end
+        end
         if package:is_plat("windows", "mingw") then
+            if tls then
+                package:add("syslinks", "crypt32")
+            end
+            if dns then
+                package:add("syslinks", "iphlpapi", "advapi32")
+            end
             package:add("syslinks", "ws2_32", "bcrypt")
             package:add("defines", "WIN32_LEAN_AND_MEAN", "NOMINMAX", "_WIN32_WINNT=0x0A00")
-        else
+        elseif not package:is_plat("android") then
+            -- Bionic's libc includes the threads API; the NDK has no separate libpthread.
             package:add("syslinks", "pthread")
         end
     end)
 
-    on_install("linux", "macosx", "bsd", "windows", "mingw", function (package)
+    if on_check then
+        on_check(function (package)
+            local quic = package:config("quic") or package:config("http3")
+            local version = package:version()
+            if version and version:lt("1.0.0") then
+                assert(not package:is_plat("android", "iphoneos"), "package(pace <1.0.0): Android and iOS require PACE >= 1.0.0")
+                assert(not package:config("proxy") and not package:config("socks5_gssapi"),
+                       "package(pace <1.0.0): proxy and socks5_gssapi require PACE >= 1.0.0")
+                assert(package:config("crypto") == "openssl", "package(pace <1.0.0): crypto = aws-lc requires PACE >= 1.0.0")
+                assert(package:config("certificate_compression") == "none",
+                       "package(pace <1.0.0): certificate_compression requires PACE >= 1.0.0")
+                if package:config("uring") then
+                    assert(package:is_plat("linux") and version:ge("0.5.0"),
+                           "package(pace <1.0.0): uring requires Linux and PACE >= 0.5.0")
+                end
+                assert(not (quic and package:is_plat("windows", "mingw")),
+                       "package(pace <1.0.0): QUIC and HTTP/3 require a POSIX platform before PACE 1.0.0")
+                assert(not (package:is_plat("windows") and package:is_arch("arm64") and package:config("tls")),
+                       "package(pace <1.0.0): TLS on Windows ARM64 requires PACE >= 1.0.0")
+                if package:config("modules") then
+                    assert(version:ge("0.6.0"), "package(pace <0.6.0): named modules require PACE >= 0.6.0")
+                end
+                if quic and package:config("quic_backend") == "ngtcp2" then
+                    assert(version:ge("0.6.0"), "package(pace <0.6.0): ngtcp2 requires PACE >= 0.6.0")
+                end
+                return
+            end
+
+            assert(package:config("quic_backend") == "auto",
+                   "package(pace >=1.0.0): quic_backend was removed, PACE implements QUIC itself; enable quic and omit quic_backend")
+            assert(package:check_cxxsnippets({test = [[
+                #if defined(__clang__)
+                #  if __clang_major__ < 16
+                #      error "package(pace >=1.0.0): Clang version too low, need at least Clang 16 or Apple Clang 16"
+                #  endif
+                #elif defined(__GNUC__)
+                #  if __GNUC__ < 13
+                #      error "package(pace >=1.0.0): GCC version too low, need at least 13"
+                #  endif
+                #elif defined(_MSC_VER)
+                #  if _MSC_VER < 1938
+                #      error "package(pace >=1.0.0): MSVC version too low, need at least 19.38"
+                #  endif
+                #endif
+                #include <coroutine>
+            ]]}, {configs = {languages = "c++20"}}),
+                   "package(pace >=1.0.0): need C++20 and at least GCC 13, Clang 16, Apple Clang 16 or MSVC 19.38")
+            if package:config("modules") then
+                assert(package:check_cxxsnippets({test = [[
+                    #if defined(__GNUC__) && !defined(__clang__) && __GNUC__ < 16
+                    #  error "package(pace >=1.0.0): named modules need Clang or at least GCC 16"
+                    #endif
+                ]]}, {configs = {languages = "c++20"}}), "package(pace >=1.0.0): named modules need Clang or at least GCC 16")
+            end
+            if package:is_plat("android") then
+                local ndk = package:toolchain("ndk")
+                local ndkver = ndk:config("ndkver")
+                local ndk_sdkver = ndk:config("ndk_sdkver")
+                assert(ndkver and tonumber(ndkver) >= 27, "package(pace >=1.0.0): need ndk version >= 27")
+                assert(ndk_sdkver and tonumber(ndk_sdkver) >= 30, "package(pace >=1.0.0): need ndk api level >= 30")
+                assert(not package:config("socks5_gssapi"), "package(pace): socks5_gssapi is not available on Android")
+            end
+            if package:config("uring") then
+                assert(package:is_plat("linux") and not package:is_cross(), "package(pace): uring requires native Linux")
+            end
+            if package:config("crypto") == "aws-lc" then
+                assert(not package:is_plat("mingw") and not (package:is_plat("windows") and package:is_arch("arm64")),
+                       "package(pace): crypto = aws-lc is not available on MinGW and Windows ARM64")
+            end
+            local compression = package:config("certificate_compression")
+            if compression ~= "none" then
+                local seen = {}
+                for _, codec in ipairs(compression:split(",", {plain = true})) do
+                    assert((codec == "zlib" or codec == "brotli" or codec == "zstd") and not seen[codec],
+                           "package(pace): certificate_compression takes none or a comma-separated list of zlib, brotli and zstd")
+                    seen[codec] = true
+                end
+            end
+        end)
+    end
+
+    on_install("linux", "macosx", "bsd", "windows", "mingw", "android", "iphoneos", function (package)
         local configs = {
-            cxxstandard = "cxx20",
+            cxxstandard = package:config("cxxstandard"),
             tests = false,
             examples = false,
             benchmarks = false,
@@ -97,33 +265,56 @@ package("pace")
         for _, name in ipairs({"http1", "websocket", "tls", "dns", "quic", "http2", "http3", "profiling"}) do
             configs[name] = package:config(name)
         end
-        if not package:version() or package:version():ge("0.5.0") then
-            configs.uring = package:config("uring")
-        end
-        if not package:version() or package:version():ge("0.6.0") then
-            configs.modules = package:config("modules")
-            if package:config("quic_backend") ~= "auto" then
-                configs.quic_backend = package:config("quic_backend")
+        if package:version() and package:version():lt("1.0.0") then
+            if package:version():ge("0.5.0") then
+                configs.uring = package:config("uring")
             end
+            if package:version():ge("0.6.0") then
+                configs.modules = package:config("modules")
+                if package:config("quic_backend") ~= "auto" then
+                    configs.quic_backend = package:config("quic_backend")
+                end
+            end
+        else
+            for _, name in ipairs({"http_client", "proxy", "socks5_gssapi", "crypto", "certificate_compression", "uring", "modules"}) do
+                configs[name] = package:config(name)
+            end
+            -- Build against the openssl3 of this package instead of a second one with PACE's own cflags.
+            io.replace("xmake/packages.lua", "{configs = openssl_configs}", "{}", {plain = true})
         end
         import("package.tools.xmake").install(package, configs)
     end)
 
     on_test(function (package)
-        local gateway = (not package:version() or package:version():ge("0.5.0")) and
-                        'app.proxy("/api", {"http://127.0.0.1:9000"});' or ""
-        assert(package:check_cxxsnippets({test = ([[
+        if package:version() and package:version():lt("1.0.0") then
+            local gateway = package:version():ge("0.5.0") and 'app.proxy("/api", {"http://127.0.0.1:9000"});' or ""
+            assert(package:check_cxxsnippets({test = ([[
+                void test() {
+                    pace::run([]() -> pace::task<void> { co_await pace::yield(); });
+                #ifdef PACE_HAS_QUIC
+                    pace::quic::context context;
+                #endif
+                #ifdef PACE_HAS_HTTP1
+                    pace::http::app app;
+                    app.get("/", [] { return pace::http::text("ok"); });
+                    auto request = pace::http::get("http://127.0.0.1/");
+                    %s
+                #endif
+                }
+            ]]):format(gateway)}, {configs = {languages = "c++20"}, includes = "pace/pace.hpp"}))
+            return
+        end
+        assert(package:check_cxxsnippets({test = [[
             void test() {
                 pace::run([]() -> pace::task<void> { co_await pace::yield(); });
-            #ifdef PACE_HAS_QUIC
-                pace::quic::context context;
-            #endif
             #ifdef PACE_HAS_HTTP1
                 pace::http::app app;
                 app.get("/", [] { return pace::http::text("ok"); });
-                auto request = pace::http::get("http://127.0.0.1/");
-                %s
+            #endif
+            #ifdef PACE_HAS_QUIC
+                pace::io_context io;
+                pace::quic::connection quic(io, pace::tls::config{});
             #endif
             }
-        ]]):format(gateway)}, {configs = {languages = "c++20"}, includes = "pace/pace.hpp"}))
+        ]]}, {configs = {languages = "c++20"}, includes = "pace/pace.hpp"}))
     end)
