@@ -5,10 +5,11 @@ package("uni_algo")
 
     add_urls("https://github.com/uni-algo/uni-algo/archive/refs/tags/$(version).tar.gz",
              "https://github.com/uni-algo/uni-algo.git")
-    add_urls("https://github.com/jhtrace/uni-algo/archive/refs/tags/$(version).tar.gz",
-             "https://github.com/jhtrace/uni-algo.git", {alias = "jhtrace"})
+    add_urls("https://github.com/jhtrace/uni-algo/archive/refs/tags/$(version).tar.gz", {alias = "jhtrace"})
+    add_urls("https://github.com/jhtrace/uni-algo.git", {alias = "jhtrace-git"})
 
     add_versions("jhtrace:v1.7.0", "04cb1b49d3259539500d0fd76ed0d285725eb2587a24f7833baab9187cc11efe")
+    add_versions("jhtrace-git:v1.7.0", "v1.7.0")
     add_versions("v1.2.0", "f2a1539cd8635bc6088d05144a73ecfe7b4d74ee0361fabed6f87f9f19e74ca9")
     add_versions("v0.7.1", "9ff1f03d6ffd81df7a2a21df353502db55d198a940da0aef0546b37ca934fdfb")
     add_versions("v0.8.0", "657f124f4fb4705f948e9c0835ec88484ee4745d7b19cb2ddb772119a7ea024e")
