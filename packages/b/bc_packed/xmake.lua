@@ -1,6 +1,6 @@
 package("bc_packed")
     set_homepage("https://github.com/Geolm/bc_packed")
-    set_description("tiny dependency-free lossless compressor for BC/DXT texture streams")
+    set_description("An asymmetric lossless compressor for already-compressed BC textures, designed for full GPU decompression.")
     set_license("zlib")
 
     add_urls("https://github.com/Geolm/bc_packed/archive/refs/tags/$(version).tar.gz", {excludes = "*/images/*"})
