@@ -5,6 +5,7 @@ package("keynub_licdongle")
 
     add_urls("https://github.com/AB-KeyNub/KeyNub-SDK/archive/refs/tags/v$(version).tar.gz",
              "https://github.com/AB-KeyNub/KeyNub-SDK.git")
+    add_versions("1.2.0", "13c81115198b20836619176ec248cdf914afe49d2d8715b875e250bbeaa9593e")
     add_versions("1.1.1", "3a8242fc9a19cd6c04f1abc9e23c17374ba48712089f49c4d9f6e1830321513a")
 
     add_configs("shared", {description = "Build shared library.", default = true, type = "boolean", readonly = true})
