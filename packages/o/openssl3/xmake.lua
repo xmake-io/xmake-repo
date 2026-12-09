@@ -186,6 +186,8 @@ package("openssl3")
         table.insert(configs, package:config("multi-threading") and "threads" or "no-threads")
 
         local buildenvs = import("package.tools.autoconf").buildenvs(package)
+        -- CFLAGS from the toolchain replace OpenSSL's defaults, including optimization and debug symbols.
+        buildenvs.CFLAGS = (package:is_debug() and "-O0 -g" or "-O3") .. " " .. (buildenvs.CFLAGS or "")
         buildenvs.RC = package:build_getenv("mrc")
         if use_msys_path then
             local rc = buildenvs.RC
@@ -217,6 +219,8 @@ package("openssl3")
     on_install("bsd", function (package)
         -- https://wiki.openssl.org/index.php/Compilation_and_Installation#PREFIX_and_OPENSSLDIR
         local buildenvs = import("package.tools.autoconf").buildenvs(package)
+        -- CFLAGS from the toolchain replace OpenSSL's defaults, including optimization and debug symbols.
+        buildenvs.CFLAGS = (package:is_debug() and "-O0 -g" or "-O3") .. " " .. (buildenvs.CFLAGS or "")
         local configs = {"--openssldir=" .. package:installdir(),
                          "--libdir=lib",
                          "--prefix=" .. package:installdir()}
@@ -300,6 +304,8 @@ package("openssl3")
 
         import("configure.patch")(package)
         local buildenvs = import("package.tools.autoconf").buildenvs(package)
+        -- CFLAGS from the toolchain replace OpenSSL's defaults, including optimization and debug symbols.
+        buildenvs.CFLAGS = (package:is_debug() and "-O0 -g" or "-O3") .. " " .. (buildenvs.CFLAGS or "")
         if (package:is_plat("android") and is_host("windows")) or
             package:is_plat("wasm") then
 
