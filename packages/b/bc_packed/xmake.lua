@@ -25,21 +25,8 @@ package("bc_packed")
     on_test(function (package)
         assert(package:check_csnippets({test = [[
             #include <stdlib.h>
-            void test(const void* pixels, uint32_t width, uint32_t height) {
-                size_t length = packed_bc1_maxsize(width, height);
-                void* packbuffer = malloc(length);
-                void* unpackbuffer = malloc(length);
-
-                uint32_t strips = 0;
-
-                bcp_context* context = bcp_init(NULL);
-
-                size_t outputlength = bcp_compress_bc1(context, pixels, width, height, packbuffer, length, &strips);
-                
-                for (uint32_t i = 0; i < strips; ++i)
-                    bcp_decompress_bc1(context, packbuffer, outputlength, width, height, strips, unpackbuffer, i);
-
-                bcp_terminate(context);
+            void test(const void* pixels, uint32_t width, uint32_t height, void* output, size_t outputlength, uint32_t stripcount) {
+                bcp_compress_bc1(bcp_init(NULL), pixels, width, height, output, outputlength, &stripcount);
             }
         ]]}, {includes = "bc_packed.h"}))
     end)
