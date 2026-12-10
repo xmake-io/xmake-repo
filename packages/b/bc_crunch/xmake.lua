@@ -11,7 +11,7 @@ package("bc_crunch")
         raise("bc_crunch is no longer supported and has been replaced by bc_packed")
     end)
 
-    on_load(function (package)
+    on_download(function (package)
         raise("bc_crunch is no longer supported and has been replaced by bc_packed")
     end)
 
