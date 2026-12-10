@@ -6,6 +6,7 @@ package("aklomp-base64")
     add_urls("https://github.com/aklomp/base64/archive/refs/tags/$(version).tar.gz",
              "https://github.com/aklomp/base64.git")
 
+    add_versions("v0.6.0", "2e84a02a0119c0c5baf0cd73e4b35ee5cd8878dca57309442ef21b0a8349660a")
     add_versions("v0.5.2", "723a0f9f4cf44cf79e97bcc315ec8f85e52eb104c8882942c3f2fba95acc080d")
 
     add_deps("cmake")
