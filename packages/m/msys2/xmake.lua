@@ -42,7 +42,7 @@ package("msys2")
         local packages = {
             "gcc", "make", "diffutils",
             base_devel = "base-devel",
-            uchardet = "mingw-w64-x86_64-uchardet",
+            uchardet = "mingw-w64-ucrt-x86_64-uchardet",
             mingw32_gcc = "mingw-w64-i686-gcc",
             mingw32_toolchain = "mingw-w64-i686-toolchain",
             mingw64_gcc = "mingw-w64-x86_64-gcc",

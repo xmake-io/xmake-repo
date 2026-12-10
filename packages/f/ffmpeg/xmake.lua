@@ -141,7 +141,7 @@ package("ffmpeg")
         end
         if is_subhost("windows") and os.arch() == "x64" then
             local configs = {
-                msystem = "MINGW64",
+                msystem = "UCRT64",
                 base_devel = true,
                 uchardet = true,
             }
