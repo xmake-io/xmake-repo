@@ -6,6 +6,7 @@ package("implot")
     add_urls("https://github.com/epezent/implot/archive/refs/tags/$(version).tar.gz",
              "https://github.com/epezent/implot.git")
 
+    add_versions("v1.1", "f13e1e111db2df1687e1568644429c2184eb5115867dc76bb0a8bd17a2e72ae8")
     add_versions("v1.0", "e4a9db64eef7bcc604e2a5ea380af124eb97aa3e8a6a96330079c88add0f7e93")
     add_versions("v0.17", "0aa3ff4fb97e553608e6758e77980eedf01745628fe6c025e647f941ae674127")
     add_versions("v0.16", "961df327d8a756304d1b0a67316eebdb1111d13d559f0d3415114ec0eb30abd1")
