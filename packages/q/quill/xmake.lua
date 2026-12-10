@@ -1,11 +1,12 @@
 package("quill")
     set_homepage("https://github.com/odygrd/quill")
-    set_description("Asynchronous Low Latency C++ Logging Library")
+    set_description("Easy-to-use, low-latency asynchronous C++17 logging and metrics library")
     set_license("MIT")
 
     set_urls("https://github.com/odygrd/quill/archive/refs/tags/$(version).tar.gz",
              "https://github.com/odygrd/quill.git")
 
+    add_versions("v14.1.0", "a3a429515db4735aa1b01e61ca7be8c22050e79e338f7470522c1806ef62eff6")
     add_versions("v14.0.0", "cc6b79c4e65328dbc36e7820a6f641e3121a447d6383863d2b4a2f6487837f04")
     add_versions("v13.1.0", "a08b93bafc7e712b28eb47e4a1ed9b60fc01ac7fad3ce269f1f100560a506a85")
     add_versions("v12.0.0", "86974f76a2ca229460b027aed656ee9d3c5c1c5df70507448cb434d5e477d868")
