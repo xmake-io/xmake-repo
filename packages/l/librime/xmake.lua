@@ -6,6 +6,7 @@ package("librime")
     add_urls("https://github.com/rime/librime/archive/refs/tags/$(version).tar.gz",
              "https://github.com/rime/librime.git", {submodules = false})
 
+    add_versions("1.18.0", "5768b3ac14b9b033891771d48d78fdb399860672cb864a937c5a1050068ab72c")
     add_versions("1.17.0", "a60274da5d8b8a7187e6c7e9ba5023334ed7bdd182535e93c4e96de8cf188377")
     add_versions("1.16.1", "944909b5d9fb81171b044b7f2ea89922bd73457fcc5105798a259173288cd2d9")
     add_versions("1.16.0", "9d6469246d3f0c3b94ebc05a5299fb2e65fdd3600179617df15eacafa1085788")
