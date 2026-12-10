@@ -63,6 +63,7 @@ package("sqlite3")
     add_versions("3.53.0+200", "588ad51949419a56ebe81fe56193d510c559eb94c9a57748387860b5d3069316")
     add_versions("3.53.0+400", "0e9483900e92cd5de8fd48d16bf9200145a61f7fd5be542a5ac81d8a9516eb9c")
     add_versions("3.54.0+100", "926ef8d3eab93fbf6e06011901273eec076b25594a4e1cdadd50c987f4f6d64e")
+    add_versions("3.55.0+0", "1d9c4569215c99f8e8e1c4a8aa405a89105de45bb1ce010a6bfba9dfa74049e8")
 
     add_configs("explain_comments", { description = "Inserts comment text into the output of EXPLAIN.", default = true, type = "boolean"})
     add_configs("column_metadata",  { description = "Enable column metadata APIs.", default = false, type = "boolean"})
