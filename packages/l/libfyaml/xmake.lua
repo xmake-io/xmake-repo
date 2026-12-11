@@ -11,6 +11,10 @@ package("libfyaml")
     add_versions("v0.9.2", "979be4f6ba463c6d1a5b0d25c780486ae09c78477228e0af9368690e90a95698")
     add_versions("v0.9", "927306fc85c7566904751766d36178650766b34e59ce56882eaa5b60f791668c")
 
+    -- Fix 32-bit builds and size decoding.
+    add_patches("v0.9.6", "https://github.com/pantoniou/libfyaml/commit/0982fcefc6a16d4c8cb5b06747d3fc8e630de3ae.patch", "012679e4c2e5b3d02ef3fdc7b5d55202d90b4ab5ab022e96086702fb1d5da3b9")
+    add_patches("v0.9.6", "https://github.com/pantoniou/libfyaml/commit/9192deaac095f9881cc1e5756dede683f36b09d6.patch", "8c8ed909c365761291345801746303c85948c373258c7a4f5dd57cfee647bb01")
+
     add_deps("cmake")
 
     if on_check then
