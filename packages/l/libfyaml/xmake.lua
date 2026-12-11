@@ -17,6 +17,10 @@ package("libfyaml")
 
     add_deps("cmake")
 
+    on_load("linux", "android", "cross", function (package)
+        package:add("syslinks", "m")
+    end)
+
     if on_check then
         on_check("android", function (package)
             local ndk = package:toolchain("ndk")
@@ -32,9 +36,13 @@ package("libfyaml")
         table.insert(configs, "-DCMAKE_BUILD_TYPE=" .. (package:is_debug() and "Debug" or "Release"))
         table.insert(configs, "-DBUILD_SHARED_LIBS=" .. (package:config("shared") and "ON" or "OFF"))
         table.insert(configs, "-DENABLE_ASAN=" .. (package:config("asan") and "ON" or "OFF"))
+        if package:is_plat("linux", "android", "cross") then
+            -- Keep the library name when CMake cannot locate libm for cross-compilers.
+            table.insert(configs, "-DLIBM:STRING=m")
+        end
         import("package.tools.cmake").install(package, configs)
     end)
 
     on_test(function (package)
-        assert(package:has_cfuncs("fy_library_version", {includes = "libfyaml.h"}))
+        assert(package:has_cfuncs("fy_node_by_path", {includes = "libfyaml.h"}))
     end)
