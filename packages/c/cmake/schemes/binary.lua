@@ -32,6 +32,8 @@ function add_urls(package, scheme_name)
         scheme:add("versions", "4.2.1",  "0bb18f295e52d7e9309980e361e79e76a1d8da67a1587255cbe3696ea998f597")
         scheme:add("versions", "4.2.3",  "c2302d3e9c48daabee5ea7c4db4b2b93b989bcc89dae8b760880e00120641b5b")
         scheme:add("versions", "4.3.4",  "bf6647c78ac295c54dbe0a094d4428f495be93c1f810fd8bde57374e8b548523")
+        scheme:add("versions", "4.4.5",  "679e77a96b9ef9484cc6c1445255fc4f84206b48a65420efbedf16bdab55fbff")
+        scheme:add("versions", "4.5.1",  "e1fb288543e4eb2a410e385ecebc64323bda51f0205782f2b094ccd5d572ca2d")
         return true
     elseif is_host("linux") and linuxos.name() ~= "alpine" then
         if os.arch():find("arm64.*") then
@@ -56,6 +58,8 @@ function add_urls(package, scheme_name)
             scheme:add("versions", "4.2.1",  "3e178207a2c42af4cd4883127f8800b6faf99f3f5187dccc68bfb2cc7808f5f7")
             scheme:add("versions", "4.2.3",  "e529c75f18f27ba27c52b329efe7b1f98dc32ccc0c6d193c7ab343f888962672")
             scheme:add("versions", "4.3.4",  "56a8014a8f28b8ff9cbe2c6fa8beebc028ac5b1987195d122b847fb486dc5282")
+            scheme:add("versions", "4.4.5",  "301d5063ab259577c1b57ce5490b1aab9ea5c56dc4c822f73499553dab94925f")
+            scheme:add("versions", "4.5.1",  "3bec208f11ed96c173032eeaf97937c54dd246acefee22acd7794a6b4e70d536")
             return true
         else
             scheme:add("urls", "https://cmake.org/files/v$(version)-x86_64.tar.gz", {version = function (version)
@@ -85,6 +89,8 @@ function add_urls(package, scheme_name)
             scheme:add("versions", "4.2.1",  "c059bff1e97a2b6b5b0c0872263627486345ad0ed083298cb21cff2eda883980")
             scheme:add("versions", "4.2.3",  "5bb505d5e0cca0480a330f7f27ccf52c2b8b5214c5bba97df08899f5ef650c23")
             scheme:add("versions", "4.3.4",  "ca6f08ccbd5e6b0a9068d33317d0d1aff7278d08cccaed4529b8fbead7942a68")
+            scheme:add("versions", "4.4.5",  "ed85135c5a5135b45e50423cb406dea04ca3338da0b8ef3c9ede963559680be0")
+            scheme:add("versions", "4.5.1",  "83b71181fb62b4fe8f26067a9321448572e7a43bd04ff6c7f54a24c33698f16d")
             return true
         end
     elseif is_host("windows") then
@@ -116,6 +122,8 @@ function add_urls(package, scheme_name)
             scheme:add("versions", "4.2.1",  "dfc2b2afac257555e3b9ce375b12b2883964283a366c17fec96cf4d17e4f1677")
             scheme:add("versions", "4.2.3",  "eb4ebf5155dbb05436d675706b2a08189430df58904257ae5e91bcba4c86933c")
             scheme:add("versions", "4.3.4",  "86e5fcafb38bdf58346a78b187c7b6b4f252ae5242cffe24c463a92bbd2e77d1")
+            scheme:add("versions", "4.4.5",  "326c826486d46a23cf9d5a1c9ee3a567d427bdd02c4a34071937a2a675cff004")
+            scheme:add("versions", "4.5.1",  "bfe6eadb245dc8213e0d3feea316b520cb2aae92f5667ffd76059ba6b05c430c")
             return true
         elseif os.arch() == "x86" then
             scheme:add("urls", "https://cmake.org/files/v$(version).zip", {excludes = {"*/doc/*"}, version = function (version)
@@ -145,6 +153,8 @@ function add_urls(package, scheme_name)
             scheme:add("versions", "4.2.1",  "696129556482da90293f9d64c1fa68dbe06b0ede80331d7da9aaa03aada6aecf")
             scheme:add("versions", "4.2.3",  "ad46d82c99a818a2cdd694fe82bec99f0cb557d864dc5fff5d54d347c7cdd98f")
             scheme:add("versions", "4.3.4",  "d41f361d4f06e4eac4ad6220109155b7af9ae114229a6102c58d96e1a9590e36")
+            scheme:add("versions", "4.4.5",  "2a1e1af6cf31dcc267b8a8c9a05bc543aef29f305d6eb3f9d13dd4f9fcf4c1f2")
+            scheme:add("versions", "4.5.1",  "e0fd91fc73510633e1779315793fabae88619a0384bb8eefa953447ff5eb08dc")
             return true
         elseif os.arch() == "arm64" then
             scheme:add("urls", "https://cmake.org/files/v$(version).zip", {excludes = {"*/doc/*"}, version = function (version)
@@ -166,6 +176,8 @@ function add_urls(package, scheme_name)
             scheme:add("versions", "4.2.1",  "96b097ca3a019cd62839d4805958ad0163dd1adedcfbe578730d57c098aaf667")
             scheme:add("versions", "4.2.3",  "751b206b1cf65151b72c525d26267c1d9beebf8fafc365ae00286571d9fd3ed9")
             scheme:add("versions", "4.3.4",  "91a59ca6ffbcec18e1fb05431fa22f538ab615b6e525d1bfd0b8dd67a4d45685")
+            scheme:add("versions", "4.4.5",  "b0b54ebdd3e7b9f5ad733d865541d6e0a3b774182e4318b26890221432835359")
+            scheme:add("versions", "4.5.1",  "6782f11382941bb85c406eb3bd32a702222d8956535ae9cec5ee77395be2cc78")
             return true
         end
     end
