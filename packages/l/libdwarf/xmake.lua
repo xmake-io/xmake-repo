@@ -6,6 +6,7 @@ package("libdwarf")
     add_urls("https://github.com/davea42/libdwarf-code/releases/download/v$(version)/libdwarf-$(version).tar.xz",
              "https://github.com/davea42/libdwarf-code.git")
 
+    add_versions("2.3.4", "099e338ee44e4e34817c8ecce5a88c591dc03a60abeb86f9180f0b89357821a8")
     add_versions("2.3.3", "bde13d1c49be6f2467326a6e0b3919247471455d16eefc3c6be26c7d4baca36a")
     add_versions("2.3.2", "7992e7b9019ebfabdda5773e86243517c48cf89fafed3209e853692bc9573efd")
     add_versions("2.3.1", "28cf9a5d27aceff5c1f906244a4fe7ae208e41d20a6d8fc7e091c633a40b6e97")
