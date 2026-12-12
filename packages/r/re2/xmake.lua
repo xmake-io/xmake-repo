@@ -26,7 +26,7 @@ package("re2")
 
     add_deps("cmake", "abseil <=20260107.0")
 
-    if is_plat("linux", "bsd") then
+    if is_plat("linux", "bsd", "mingw") then
         add_syslinks("pthread")
     end
 
