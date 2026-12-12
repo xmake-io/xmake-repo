@@ -5,6 +5,7 @@ package("d3d12-memory-allocator")
 
     add_urls("https://github.com/GPUOpen-LibrariesAndSDKs/D3D12MemoryAllocator/archive/refs/tags/$(version).tar.gz",
              "https://github.com/GPUOpen-LibrariesAndSDKs/D3D12MemoryAllocator.git")
+    add_versions("v3.3.1", "64cdadb72f45b2ab61423d86d1617beb9285f9225e907bed8e4dca460d751a6c")
     add_versions("v3.2.0", "71d740ecb2d6cdf93b273ae571eb80097a530443993b0a5cb2bdb3cacc1548db")
     add_versions("v3.1.0", "629aa00919f2f0f8cdfcdc485db5077f456e939e418cee148e17458efa055f63")
     add_versions("v3.0.1", "5182c59068e31183490f5c28b7257e6d46bdeb91c215eb54eb88b2ed4683f4a2")
