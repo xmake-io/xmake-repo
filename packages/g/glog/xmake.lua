@@ -12,6 +12,8 @@ package("glog")
     add_versions("v0.5.0", "eede71f28371bf39aa69b45de23b329d37214016e2055269b3b5e7cfd40b59f5")
     add_versions("v0.4.0", "f28359aeba12f30d73d9e4711ef356dc842886968112162bc73002645139c39c")
 
+    add_patches("<=0.6.0", "patches/v0.6.0/type_traits.patch", "e66c3e32ffdb92cbbc09af646808bf90fbb67888a7b443806a0abcaa5c1ac76e")
+
     local configdeps = {gtest = "gtest", gflags = "gflags", unwind = "libunwind"}
     for config, dep in pairs(configdeps) do
         add_configs(config, {description = "Enable " .. dep .. " support.", default = (config == "gflags"), type = "boolean"})
