@@ -7,6 +7,7 @@ package("svector")
     add_urls("https://github.com/martinus/svector/archive/refs/tags/$(version).tar.gz",
              "https://github.com/martinus/svector.git")
 
+    add_versions("v1.4.0", "b340399e1b6205d3cfc413b245fde2b5bbc6938b88a12ebf6daf4dc9f98ddccf")
     add_versions("v1.0.3", "40d597f5d8ade27059bef49012f23f2147c1a7dfbcd45492bb1057620c434b4f")
 
     on_install(function (package)
