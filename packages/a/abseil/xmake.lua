@@ -6,6 +6,7 @@ package("abseil")
     add_urls("https://github.com/abseil/abseil-cpp/archive/refs/tags/$(version).tar.gz",
              "https://github.com/abseil/abseil-cpp.git")
 
+    add_versions("20260817.0", "f7e05179df39c45434cad433f5783840bb3788ef322976f9138bc6b72b3a107d")
     add_versions("20260526.0", "6e1aee535473414164bf83e4ebc40240dec71a4701f8a642d906e95bea1aea0c")
     add_versions("20260107.1", "4314e2a7cbac89cac25a2f2322870f343d81579756ceff7f431803c2c9090195")
     add_versions("20260107.0", "4c124408da902be896a2f368042729655709db5e3004ec99f57e3e14439bc1b2")
