@@ -26,6 +26,8 @@ function add_urls(package, scheme_name)
     scheme:add("versions", "4.2.1",  "414aacfac54ba0e78e64a018720b64ed6bfca14b587047b8b3489f407a14a070")
     scheme:add("versions", "4.2.3",  "7efaccde8c5a6b2968bad6ce0fe60e19b6e10701a12fce948c2bf79bac8a11e9")
     scheme:add("versions", "4.3.4",  "fdeff897b9eb49d764539f2b1edc6eb7e1440df325678a97c1978499e931adda")
+    scheme:add("versions", "4.4.5",  "a0c54c88abb8078dd8eccadb717fc6bb194bf18e7d44c86309910288886e04e2")
+    scheme:add("versions", "4.5.1",  "a79bf33cbe05686fdf79c2bbbcfe5e8e62ad16d3d540fa737cbedfeed41fb69e")
 end
 
 function install(package)
