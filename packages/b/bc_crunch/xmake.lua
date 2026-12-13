@@ -7,6 +7,14 @@ package("bc_crunch")
 
     add_versions("1.5.2", "88f0a344acc1b2ce3cc1a8393f422aa1033c0539")
 
+    on_load(function (package)
+        wprint("bc_crunch is no longer supported and has been replaced by bc_packed")
+    end)
+
+    on_check(function (package)
+        raise("bc_crunch is no longer supported and has been replaced by bc_packed")
+    end)
+
     on_install("*|*64*", function (package)
         io.writefile("xmake.lua", [[
             add_rules("mode.debug", "mode.release")
