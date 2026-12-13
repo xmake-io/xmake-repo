@@ -5,6 +5,10 @@ package("pace")
 
     add_urls("https://github.com/TabNahida/PACE/archive/refs/tags/v$(version).tar.gz",
              "https://github.com/TabNahida/PACE.git")
+    add_versions("1.2.0", "35f573d0ea81500ea2184956e7aa5135a5b79a0e682731839516909583f85e3b")
+    add_versions("1.1.2", "10fadb11b3fce13304a962310b0d75850e846c8565647e6fd5a11dae5089ff87")
+    add_versions("1.1.1", "55ae924773b16646a5512b37a6c6fb4cf763e85ad84ee85c46f88a19ef7340a8")
+    add_versions("1.1.0", "336631509aeedf3d9cb09862b4f74f92e6cc7511d9fd13cf3b574cd371766c6c")
     add_versions("1.0.0", "0af1f0854d74e16d176fce65557fb277d59b07105288b61ebbd84a18f24fa1c0")
     add_versions("0.6.1", "d321789bc9c4156098ad8f638584a3fb75e880d548f4643d5b60bd6a823712ee")
     add_versions("0.6.0", "0e3ef6b154c0727c4eff241d1ad94df953465848e499d35d121ac04ac81317ec")
@@ -14,7 +18,7 @@ package("pace")
     add_versions("0.3.0", "b55a2ffeb917295159de7c8e753a7c8735a51a3ab7429612dde1a0f5b526a831")
 
     add_configs("shared", {description = "Build shared libraries.", default = false, type = "boolean", readonly = true})
-    add_configs("cxxstandard", {description = "C++ standard to build PACE with; match the consumer's.", default = "cxx20", values = {"cxx20", "cxx23", "cxxlatest"}})
+    add_configs("cxxstandard", {description = "C++ standard to build PACE with.", default = "cxx20", values = {"cxx20", "cxx23", "cxxlatest"}})
     add_configs("http_client", {description = "Enable the unified client for the enabled HTTP protocols (PACE >= 1.0.0).", default = true, type = "boolean"})
     add_configs("http1", {description = "Enable HTTP/1.0 and HTTP/1.1.", default = true, type = "boolean"})
     add_configs("websocket", {description = "Enable WebSocket.", default = true, type = "boolean"})
@@ -27,7 +31,9 @@ package("pace")
     add_configs("quic", {description = "Enable QUIC.", default = false, type = "boolean"})
     add_configs("http2", {description = "Enable HTTP/2.", default = false, type = "boolean"})
     add_configs("http3", {description = "Enable HTTP/3 and QUIC.", default = false, type = "boolean"})
-    add_configs("crypto", {description = "Select the cryptographic provider (PACE >= 1.0.0).", default = "openssl", values = {"openssl", "aws-lc"}})
+    add_configs("webtransport", {description = "Enable WebTransport with HTTP/3 (PACE >= 1.1.0).", default = true, type = "boolean"})
+    add_configs("resource_profile", {description = "Default resource profile (PACE >= 1.2.0).", default = "throughput", values = {"throughput", "balanced", "low-memory", "low-cpu"}})
+    add_configs("crypto", {description = "Select the cryptographic provider (PACE >= 1.0.0).", default = "openssl", values = {"openssl", "aws-lc", "openssl4"}})
     add_configs("certificate_compression", {description = "TLS 1.3 certificate compression codecs: none, or zlib, brotli and zstd separated by commas (PACE >= 1.0.0).", default = "none", type = "string"})
     add_configs("uring", {description = "Enable the Linux io_uring readiness backend (PACE >= 0.5.0).", default = false, type = "boolean"})
     add_configs("profiling", {description = "Enable intrusive per-thread stage timings.", default = false, type = "boolean"})
@@ -87,7 +93,8 @@ package("pace")
         local proxy = package:config("proxy") or gssapi
         local dns = package:config("dns") or proxy
         if tls then
-            package:add("deps", package:config("crypto") == "aws-lc" and "aws-lc v5.12.0" or "openssl3 3.5.7")
+            local providers = {["aws-lc"] = "aws-lc v5.12.0", openssl = "openssl3 3.5.7", openssl4 = "openssl4 4.0.3"}
+            package:add("deps", providers[package:config("crypto")])
             local codecs = {zlib = "zlib v1.3.2", brotli = "brotli v1.2.1", zstd = "zstd v1.5.7"}
             for _, codec in ipairs(package:config("certificate_compression"):split(",", {plain = true})) do
                 if codecs[codec] then
@@ -104,6 +111,7 @@ package("pace")
             http1 = package:config("http1"),
             dns_encrypted = package:config("dns") and tls,
             proxy = proxy,
+            webtransport = (not package:version() or package:version():ge("1.1.0")) and package:config("http3") and package:config("webtransport"),
             http3 = package:config("http3"),
             http2 = package:config("http2"),
             quic = quic,
@@ -112,7 +120,7 @@ package("pace")
             crypto = tls
         }
         -- Static libraries must precede the PACE modules they depend on.
-        for _, name in ipairs({"module", "http_client", "websocket", "http1", "dns_encrypted", "proxy", "http3", "http2",
+        for _, name in ipairs({"module", "http_client", "websocket", "http1", "dns_encrypted", "webtransport", "proxy", "http3", "http2",
                                "quic", "dns", "tls", "crypto"}) do
             if enabled[name] then
                 package:add("links", "pace_" .. name)
@@ -176,6 +184,14 @@ package("pace")
         on_check(function (package)
             local quic = package:config("quic") or package:config("http3")
             local version = package:version()
+            if package:config("resource_profile") ~= "throughput" then
+                assert(not version or version:ge("1.2.0"), "package(pace): resource profiles require PACE >= 1.2.0")
+            end
+            if package:config("crypto") == "openssl4" then
+                assert(not version or version:ge("1.1.0"), "package(pace): OpenSSL 4 requires PACE >= 1.1.0")
+                assert(not (package:is_plat("windows") and package:is_arch("arm64")),
+                       "package(pace): OpenSSL 4 is not supported on Windows ARM64")
+            end
             if version and version:lt("1.0.0") then
                 assert(not package:is_plat("android", "iphoneos"), "package(pace <1.0.0): Android and iOS require PACE >= 1.0.0")
                 assert(not package:config("proxy") and not package:config("socks5_gssapi"),
@@ -279,8 +295,16 @@ package("pace")
             for _, name in ipairs({"http_client", "proxy", "socks5_gssapi", "crypto", "certificate_compression", "uring", "modules"}) do
                 configs[name] = package:config(name)
             end
-            -- Build against the openssl3 of this package instead of a second one with PACE's own cflags.
-            io.replace("xmake/packages.lua", "{configs = openssl_configs}", "{}", {plain = true})
+            if not package:version() or package:version():ge("1.1.0") then
+                configs.webtransport = package:config("webtransport")
+            end
+            if not package:version() or package:version():ge("1.2.0") then
+                configs.resource_profile = package:config("resource_profile")
+            end
+            if package:version() and package:version():lt("1.1.0") then
+                -- PACE 1.0 builds a separate openssl3 with its own cflags.
+                io.replace("xmake/packages.lua", "{configs = openssl_configs}", "{}", {plain = true})
+            end
         end
         import("package.tools.xmake").install(package, configs)
     end)
