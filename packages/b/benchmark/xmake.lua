@@ -27,6 +27,8 @@ package("benchmark")
     add_versions("v1.5.3", "e4fbb85eec69e6668ad397ec71a3a3ab165903abe98a8327db920b94508f720e")
     add_versions("v1.5.2", "dccbdab796baa1043f04982147e67bb6e118fe610da2c65f88912d73987e700c")
 
+    add_patches("v1.10.0", "patches/v1.10.0/android-mallopt.patch", "e9f38a585e12412dd319262bed1988ed021c7fb40afbf40e23413fa32b794962")
+
     if is_plat("mingw") and is_subhost("msys") then
         add_extsources("pacman::benchmark")
     elseif is_plat("linux") then
