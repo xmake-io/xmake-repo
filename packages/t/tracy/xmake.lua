@@ -6,7 +6,8 @@ package("tracy")
     add_urls("https://github.com/wolfpld/tracy/archive/refs/tags/$(version).tar.gz",
              "https://github.com/wolfpld/tracy.git")
 
-    add_versions("v0.14.1", "bf4af567e9c7524d07f3caa745fad02fb33bd5694f11910750382d1efbb251c1")
+    add_versions("v0.15.0", "3d57da54aa67d7875da1e8fecd0bd5957675cef73c27dd52bffb6ab8d290a5e6")
+    add_versions("v0.14.1","bf4af567e9c7524d07f3caa745fad02fb33bd5694f11910750382d1efbb251c1")
     add_versions("v0.13.1", "d4efc50ebcb0bfcfdbba148995aeb75044c0d80f5d91223aebfaa8fa9e563d2b")
     add_versions("v0.13.0", "b0e972dfeebe42470187c1a47b449c8ee9e8656900bcf87b403175ed50796918")
     add_versions("v0.12.2", "09617765ba5ff1aa6da128d9ba3c608166c5ef05ac28e2bb77f791269d444952")
