@@ -27,6 +27,7 @@ package("abseil")
     add_versions("20240722.0", "f50e5ac311a81382da7fa75b97310e4b9006474f9560ac46f54a9967f07d4ae3")
     add_versions("20250127.0", "16242f394245627e508ec6bb296b433c90f8d914f73b9c026fddb905e27276e8")
 
+    add_patches("20260817.0", "https://github.com/abseil/abseil-cpp/commit/ddbdebc6c8fd305597fe03a0fc00411cf09801b0.patch", "95793bd6cb64954035b491da549f8b3f2b279b7c4c4052a8a820a0d7bb9b2dbe")
     add_patches("20240116.1", "https://github.com/abseil/abseil-cpp/commit/3335e58f198e899a500b744163f9b883035a5217.patch", "f83278086b42bc997846d2b931a266678f96e2727fce6ffd98b2b58ce75fa0a3")
     add_patches("20240116.2", "https://github.com/abseil/abseil-cpp/commit/3335e58f198e899a500b744163f9b883035a5217.patch", "f83278086b42bc997846d2b931a266678f96e2727fce6ffd98b2b58ce75fa0a3")
 
