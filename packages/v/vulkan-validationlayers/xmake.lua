@@ -37,7 +37,7 @@ package("vulkan-validationlayers")
             return version:startswith("v") and version or prefix .. version:gsub("%+", ".")
         end})
 
-        add_versions("1.4.335+0", "36720627913a591ae8ffc0f24b3c04f98af65242c9b7215d1944a85ff5b70e00")
+        add_versions("1.4.363+0", "36720627913a591ae8ffc0f24b3c04f98af65242c9b7215d1944a85ff5b70e00")
         add_versions("1.4.335+0", "464f754abdebef13c342e18861eab87be0ecc36cb1c257f6b2ddfa10afb8401a")
         add_versions("1.4.309+0", "56eb7b70c0ebf3e6b7def7723617a71bd01ca1497ab8dec542e1e4eadf6e07d7")
         add_versions("1.3.290+0", "59be2c0a5bdbfdbdebdcda48bd65ffa3b219f681c73a90fc683cd4708c1b79de")
