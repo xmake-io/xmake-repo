@@ -20,7 +20,7 @@ package("vulkanscenegraph")
         if package:config("shader_compiler") then
             package:add("deps", "glslang")
         end
-        if package:is_plat("windows") then
+        if package:is_plat("windows", "mingw") then
             package:add("defines", "WIN32")
             if package:config("shared") then
                 package:add("defines", "VSG_SHARED_LIBRARY")
@@ -29,7 +29,7 @@ package("vulkanscenegraph")
     end)
 
 
-    on_install("windows", "macosx", "linux", "android", function (package)
+    on_install("windows", "macosx", "linux", "android", "mingw", function (package)
         io.replace("CMakeLists.txt", "vsg_add_target_clobber()", "", {plain = true})
         io.replace("CMakeLists.txt", "vsg_add_target_uninstall()", "", {plain = true})
 
