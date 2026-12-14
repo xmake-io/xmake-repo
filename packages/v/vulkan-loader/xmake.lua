@@ -12,6 +12,7 @@ package("vulkan-loader")
     end})
 
     -- when adding a new sdk version, please ensure vulkan-headers, vulkan-hpp, vulkan-loader, vulkan-tools, vulkan-validationlayers, vulkan-utility-libraries, spirv-headers, spirv-reflect, spirv-tools, glslang and volk packages are updated simultaneously
+    add_versions("1.4.363+0", "941eff558fc74f248745fb7df367640cf89a8457f216dae498a74ae14b6ba6f7")
     add_versions("1.4.335+0", "e1d7f598d42fa87b38fd7e984968c660e406168db64df8e8e23c5be3a66e9bd8")
     add_versions("1.4.309+0", "ddfeca84a868899fbb2c7f28b7c8fd1006e34b2b13ce653a63bddfb65cbc8d13")
     add_versions("1.3.290+0", "0cd31fdb9b576e432a85ad4d555fac4f4e5ede22ca37ff534ab67c71cd172644")
