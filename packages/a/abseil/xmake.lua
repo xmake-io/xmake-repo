@@ -6,6 +6,7 @@ package("abseil")
     add_urls("https://github.com/abseil/abseil-cpp/archive/refs/tags/$(version).tar.gz",
              "https://github.com/abseil/abseil-cpp.git")
 
+    add_versions("20260817.0", "f7e05179df39c45434cad433f5783840bb3788ef322976f9138bc6b72b3a107d")
     add_versions("20260526.0", "6e1aee535473414164bf83e4ebc40240dec71a4701f8a642d906e95bea1aea0c")
     add_versions("20260107.1", "4314e2a7cbac89cac25a2f2322870f343d81579756ceff7f431803c2c9090195")
     add_versions("20260107.0", "4c124408da902be896a2f368042729655709db5e3004ec99f57e3e14439bc1b2")
@@ -26,6 +27,7 @@ package("abseil")
     add_versions("20240722.0", "f50e5ac311a81382da7fa75b97310e4b9006474f9560ac46f54a9967f07d4ae3")
     add_versions("20250127.0", "16242f394245627e508ec6bb296b433c90f8d914f73b9c026fddb905e27276e8")
 
+    add_patches("20260817.0", "https://github.com/abseil/abseil-cpp/commit/ddbdebc6c8fd305597fe03a0fc00411cf09801b0.patch", "95793bd6cb64954035b491da549f8b3f2b279b7c4c4052a8a820a0d7bb9b2dbe")
     add_patches("20240116.1", "https://github.com/abseil/abseil-cpp/commit/3335e58f198e899a500b744163f9b883035a5217.patch", "f83278086b42bc997846d2b931a266678f96e2727fce6ffd98b2b58ce75fa0a3")
     add_patches("20240116.2", "https://github.com/abseil/abseil-cpp/commit/3335e58f198e899a500b744163f9b883035a5217.patch", "f83278086b42bc997846d2b931a266678f96e2727fce6ffd98b2b58ce75fa0a3")
 
