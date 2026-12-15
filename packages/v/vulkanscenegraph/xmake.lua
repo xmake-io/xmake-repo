@@ -15,7 +15,7 @@ package("vulkanscenegraph")
     add_configs("shader_compiler", {description = "Enable shader compiler support.", default = false,  type = "boolean"})
     add_configs("windowing", {description = "Enable native windowing support (provides default vsg::Window::create() implementation).", default = true,  type = "boolean"})
 
-    add_deps("cmake", "vulkan-headers")   
+    add_deps("cmake", "vulkan-headers", "vulkan-loader")   
 
     on_load(function (package)
         if package:config("shader_compiler") then
@@ -28,7 +28,6 @@ package("vulkanscenegraph")
             end
         end
     end)
-
 
     on_install("windows", "macosx", "linux", "android", "mingw", function (package)
         io.replace("CMakeLists.txt", "vsg_add_target_clobber()", "", {plain = true})
