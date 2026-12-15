@@ -15,7 +15,7 @@ package("vulkanscenegraph")
     add_configs("shader_compiler", {description = "Enable shader compiler support.", default = false,  type = "boolean"})
     add_configs("windowing", {description = "Enable native windowing support (provides default vsg::Window::create() implementation).", default = true,  type = "boolean"})
 
-    add_deps("cmake", "vulkan-headers", "vulkan-loader")   
+    add_deps("cmake", "vulkan-headers")   
 
     on_load(function (package)
         if package:config("shader_compiler") then
@@ -26,6 +26,9 @@ package("vulkanscenegraph")
             if package:config("shared") then
                 package:add("defines", "VSG_SHARED_LIBRARY")
             end
+        end
+        if package:is_plat("windows", "mingw", "macosx", "linux") then
+            package:add("deps", "vulkan-loader")
         end
     end)
 
