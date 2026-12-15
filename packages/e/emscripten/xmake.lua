@@ -7,6 +7,7 @@ package("emscripten")
     add_urls("https://github.com/emscripten-core/emsdk/archive/refs/tags/$(version).tar.gz",
              "https://github.com/emscripten-core/emsdk.git")
 
+    add_versions("7.0.5", "919b7bfd409fcf53f1f438c94b6247b3331c33c0e92e51f8000d1bbe9441795f")
     add_versions("7.0.0", "b2d153874f97b3c41f76b91239407d124c8d22f60a5e1a3f0a4ebc92a44479e4")
     add_versions("6.0.0", "85c35c690ff6747243cb439076835c2a870df8cc5e8d304fe0800c69f6f6e265")
     add_versions("5.0.7", "266df4b9644dde18303af05dce7d04854273b0bb527246cb7fb6a09591774ccf")
