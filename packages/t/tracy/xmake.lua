@@ -99,6 +99,9 @@ package("tracy")
                 io.replace("public/client/tracy_rpmalloc.cpp", "__builtin_thread_pointer()", "pthread_self()", {plain = true})
             end
         end
+        if package:version() and package:version():ge("0.15") then
+            io.replace("public/client/TracyProfiler.hpp", "#include <stdarg.h>", "#include <stdarg.h>\n#include <stdio.h>", {plain = true})
+        end
         io.replace("public/client/TracyProfiler.cpp", [[#ifdef TRACY_ENABLE]], [[#ifdef TRACY_ENABLE
 #ifdef __MINGW32__
 #define __try try
