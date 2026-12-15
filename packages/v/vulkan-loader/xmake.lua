@@ -47,7 +47,7 @@ package("vulkan-loader")
         set_policy("package.cmake_generator.ninja", true)
     end
 
-    on_load("windows", "linux", "macosx", function (package)
+    on_load("windows", "linux", "macosx", "mingw", function (package)
         local sdkver = package:version():split("%+")[1]
         package:add("deps", "vulkan-headers " .. sdkver)
         if not package.is_built or package:is_built() then
