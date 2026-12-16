@@ -10,7 +10,8 @@ package("vulkanscenegraph")
     add_versions("v1.1.10", "b430132ba5454e0616ff5334a7cb9196c0e8f10a925c2106e80a78d6f24ae4b5")
     add_versions("1.0.2", "526acd58d6e3a3bd3c3169996e0616d5c4a01e793dc064e8d20217791743bab5")
 
-    add_patches("v1.1.18", "https://github.com/SirLynix/VulkanSceneGraph/commit/27d2b9c911a0d587a08f5032d3d4c5cdb88071bf.patch")
+    add_patches("v1.1.18", "https://github.com/vsg-dev/VulkanSceneGraph/commit/27d2b9c911a0d587a08f5032d3d4c5cdb88071bf.patch")
+    add_patches("v1.1.18", "https://github.com/vsg-dev/VulkanSceneGraph/commit/0a730f18e9d6113664adf48d3f152faee3bf85e1.patch")
 
     add_configs("max_devices", {description = "Set the maximum number of vk::Device / vsg::Device instances supported.", default = "1"})
     add_configs("instrumentation_level", {description = "Set the instrumentation level for VSG: 0 = off, 1 = coarse, 2 = medium, 3 = fine-grained.", default = "1", values = {"0", "1", "2", "3"}})
