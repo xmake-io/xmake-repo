@@ -76,6 +76,9 @@ package("vulkan-loader")
         import("package.tools.cmake")
         local envs = cmake.buildenvs(package)
         local opt = {envs = envs}
+        -- when cross-compiling (e.g. arm64 on a x64 host) msvc may fail to create subfolders
+        opt.builddir = "build"
+        os.mkdir(opt.builddir .. "/loader")
         if package:is_plat("linux") then
             opt.packagedeps = {"wayland", "libxrandr", "libxrender", "libxcb", "libxkbcommon"}
             local linkdirs = {}
