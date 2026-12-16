@@ -41,7 +41,7 @@ package("vulkanscenegraph")
         end
     end)
 
-    on_install("windows", "macosx", "linux", "android", "mingw", function (package)
+    on_install("windows|!cross", "macosx", "linux", "android", "mingw", function (package)
         io.replace("CMakeLists.txt", "vsg_add_target_clobber()", "", {plain = true})
         io.replace("CMakeLists.txt", "vsg_add_target_uninstall()", "", {plain = true})
 
