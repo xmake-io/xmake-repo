@@ -72,7 +72,7 @@ package("vulkan-loader")
         end
     end)
 
-    on_install("windows and !cross", "linux", "macosx", "mingw", function (package)
+    on_install("windows|native", "linux", "macosx", "mingw", function (package)
         import("package.tools.cmake")
         local envs = cmake.buildenvs(package)
         local opt = {envs = envs}
