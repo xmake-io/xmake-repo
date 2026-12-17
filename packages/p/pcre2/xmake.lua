@@ -38,7 +38,7 @@ package("pcre2")
         if package:is_plat("windows") and package:is_debug() then
             suffix = "d"
         end
-        if package:version():ge("10.50") and not package:config("shared") then
+        if package:is_plat("windows") and package:version():ge("10.50") and not package:config("shared") then
             suffix = suffix .. "-static"
         end
         package:add("links", "pcre2-posix" .. suffix)
