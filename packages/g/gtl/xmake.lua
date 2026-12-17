@@ -7,6 +7,7 @@ package("gtl")
     add_urls("https://github.com/greg7mdp/gtl/archive/refs/tags/$(version).tar.gz",
              "https://github.com/greg7mdp/gtl.git")
 
+    add_versions("v1.3.1", "7252bddc62a9075c9f5935c8348715244a8c7573ba95eccf1ce396f67deb11b2")
     add_versions("v1.2.0", "1547ab78f62725c380f50972f7a49ffd3671ded17a3cb34305da5c953c6ba8e7")
     add_versions("v1.1.8", "6bda4c07bd966a88740ee07e3df23863a93d7b5365e0eea7f13cde9eda961b86")
     add_versions("v1.1.6", "d90224c0b26deeab730b02857a20c6c7dee014ecd7a76aaa7a469c35049fe3a9")
