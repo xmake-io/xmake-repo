@@ -7,6 +7,7 @@ package("winflexbison")
     set_urls("https://github.com/lexxmark/winflexbison/archive/refs/tags/$(version).tar.gz",
              "https://github.com/lexxmark/winflexbison.git")
 
+    add_versions("v2.5.26", "9b4bbddc13d4ff53593b4d660aa7e6fcd30febf3127daa5043ebe5cc5b679770")
     add_versions("v2.5.25", "8e1b71e037b524ba3f576babb0cf59182061df1f19cd86112f085a882560f60b")
 
     add_configs("flex", {description = "Enable flex", default = true, type = "boolean"})
