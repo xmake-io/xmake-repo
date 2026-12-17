@@ -10,6 +10,7 @@ package("msys2")
 
     add_configs("make", {description = "Install gnumake.", default = false, type = "boolean"})
     add_configs("gcc", {description = "Install gcc.", default = false, type = "boolean"})
+    add_configs("iconv", {description = "Install iconv.", default = false, type = "boolean"})
     add_configs("uchardet", {description = "Install uchardet.", default = false, type = "boolean"})
     add_configs("diffutils", {description = "Install diffutils.", default = false, type = "boolean"})
     add_configs("base_devel", {description = "Install base-devel.", default = false, type = "boolean"})
@@ -26,10 +27,8 @@ package("msys2")
         local msystem = package:config("msystem")
         if msystem then
             package:addenv("MSYSTEM", msystem)
-            if msystem == "MINGW64" then
-                package:addenv("PATH", msys2_base:installdir("mingw64/bin"))
-            elseif msystem == "MINGW32" then
-                package:addenv("PATH", msys2_base:installdir("mingw32/bin"))
+            if msystem ~= "MSYS" then
+                package:addenv("PATH", msys2_base:installdir(msystem:lower() .. "/bin"))
             end
         end
         local pathtype = package:config("pathtype")
@@ -40,7 +39,7 @@ package("msys2")
 
         -- install additional packages
         local packages = {
-            "gcc", "make", "diffutils",
+            "gcc", "make", "diffutils", "iconv",
             base_devel = "base-devel",
             uchardet = "mingw-w64-ucrt-x86_64-uchardet",
             mingw32_gcc = "mingw-w64-i686-gcc",

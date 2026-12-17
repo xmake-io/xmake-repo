@@ -143,6 +143,7 @@ package("ffmpeg")
             local configs = {
                 msystem = "UCRT64",
                 base_devel = true,
+                iconv = true,
                 uchardet = true,
             }
             -- @see https://stackoverflow.com/questions/65438878/ffmpeg-build-on-windows-using-msvc-make-fails
@@ -289,7 +290,9 @@ package("ffmpeg")
 
             -- fix invalid `-ologo`
             -- https://github.com/xmake-io/xmake-repo/issues/9073#issuecomment-3742290905
-            io.replace("compat/windows/mswindres", "-nologo", "", {plain = true})
+            if os.isfile("compat/windows/mswindres") then
+                io.replace("compat/windows/mswindres", "-nologo", "", {plain = true})
+            end
 
             -- do install
             autoconf.install(package, configs, {envs = envs})
