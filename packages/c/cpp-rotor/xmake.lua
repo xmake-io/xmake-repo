@@ -6,6 +6,7 @@ package("cpp-rotor")
     add_urls("https://github.com/basiliscos/cpp-rotor/archive/refs/tags/$(version).tar.gz",
              "https://github.com/basiliscos/cpp-rotor.git", {submodules = false})
 
+    add_versions("v0.42", "a10970039f0c2b87447fed7c963e059fd4bacaa6a293b782bbc77d0b8dd80ebe")
     add_versions("v0.41", "a60794cf5329658a977f541587a99204b5e37e941e16c50398fbbdf957d57903")
     add_versions("v0.40", "34347821df30ef60a1449af25a412188c6c47ca8af3700dff3fb82af6e3ba56a")
     add_versions("v0.37", "d432013285ef4969c56269e32854818c0cd94a984ef8c6795a29fb48a8067c71")
