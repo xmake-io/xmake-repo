@@ -39,6 +39,9 @@ package("whisper.cpp")
         end
         if package:version() and package:version():ge("1.9.6") then
             package:add("links", "whisper", "parakeet", "ggml", "ggml-cpu", "ggml-base")
+            if package:is_plat("windows", "mingw", "msys") then
+                package:add("syslinks", "advapi32")
+            end
         else
             package:add("links", "whisper")
         end
@@ -51,6 +54,13 @@ package("whisper.cpp")
             table.insert(configs, "-DGGML_OPENMP=" .. (package:config("openmp") and "ON" or "OFF"))
             if package:is_plat("windows") and package:is_arch("arm64") then
                 table.insert(configs, "-DGGML_NATIVE=ON")
+                -- MSVC ARM64 CI cross-compiles (HostX64\ARM64); GGML_NATIVE forces try_run
+                -- feature probes that cannot execute on the host. Provide conservative defaults.
+                table.insert(configs, "-DGGML_MACHINE_SUPPORTS_dotprod=1")
+                table.insert(configs, "-DGGML_MACHINE_SUPPORTS_i8mm=0")
+                table.insert(configs, "-DGGML_MACHINE_SUPPORTS_sve=0")
+                table.insert(configs, "-DGGML_MACHINE_SUPPORTS_fma=1")
+                table.insert(configs, "-DGGML_MACHINE_SUPPORTS_sme=0")
             else
                 table.insert(configs, "-DGGML_NATIVE=OFF")
             end
