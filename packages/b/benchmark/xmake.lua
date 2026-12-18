@@ -6,6 +6,7 @@ package("benchmark")
     add_urls("https://github.com/google/benchmark/archive/refs/tags/$(version).tar.gz",
              "https://github.com/google/benchmark.git")
 
+    add_versions("v1.10.0", "acc5c7c0fbed855c4aaa2d7c3c36fb82b0c15c28f4e151e3f679c2fc0aa404af")
     add_versions("v1.9.5", "9631341c82bac4a288bef951f8b26b41f69021794184ece969f8473977eaa340")
     add_versions("v1.9.4", "b334658edd35efcf06a99d9be21e4e93e092bd5f95074c1673d5c8705d95c104")
     add_versions("v1.9.3", "b94263b018042007eb53f79639f21ae47800808c73cf1b7df85622b6e2b1aa32")
@@ -25,6 +26,8 @@ package("benchmark")
     add_versions("v1.5.4", "e3adf8c98bb38a198822725c0fc6c0ae4711f16fbbf6aeb311d5ad11e5a081b5")
     add_versions("v1.5.3", "e4fbb85eec69e6668ad397ec71a3a3ab165903abe98a8327db920b94508f720e")
     add_versions("v1.5.2", "dccbdab796baa1043f04982147e67bb6e118fe610da2c65f88912d73987e700c")
+
+    add_patches("v1.10.0", "patches/v1.10.0/android-mallopt.patch", "e9f38a585e12412dd319262bed1988ed021c7fb40afbf40e23413fa32b794962")
 
     if is_plat("mingw") and is_subhost("msys") then
         add_extsources("pacman::benchmark")
