@@ -138,9 +138,15 @@ function _add_opt(package, opt)
     end
 end
 
-function _patch()
+function _patch_boost_container(package)
     -- https://github.com/microsoft/vcpkg/pull/38806
     local file = io.open("libs/container/CMakeLists.txt", "a")
+    if package:version() and package:version():ge("1.93") then
+        -- CMakeLists.txt of Boost.Container 1.93 removed
+        -- this little internal variable `_populate`
+        -- but following patch needs it
+        file:write("set(_populate INTERFACE)\n")
+    end
     file:write([[
         if(NOT WIN32)
             set(THREADS_PREFER_PTHREAD_FLAG 1)
@@ -159,7 +165,7 @@ end
 function main(package)
     import("libs", {rootdir = package:scriptdir()})
 
-    _patch()
+    _patch_boost_container(package)
 
     local configs = {"-DBOOST_INSTALL_LAYOUT=system"}
     table.insert(configs, "-DCMAKE_BUILD_TYPE=" .. (package:is_debug() and "Debug" or "Release"))
