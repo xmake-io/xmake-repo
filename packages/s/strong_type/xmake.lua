@@ -8,6 +8,7 @@ package("strong_type")
     add_urls("https://github.com/rollbear/strong_type/archive/refs/tags/$(version).tar.gz",
              "https://github.com/rollbear/strong_type.git")
 
+    add_versions("v17", "bd13739e7a296c1cfcbcde05f8e825e0329e40e0dcfa19bcad789faa7da65d05")
     add_versions("v16", "b0582ff8ebff7a909464216e4686cdba90a5924dc261672aa6ed0407cd53f5f1")
     add_versions("v15", "d445398d4c4d6795060ac2b60be146b3cd7e6039985244b2d56f9bc333f20bae")
 
