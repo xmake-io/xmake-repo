@@ -29,9 +29,9 @@ package("hdf5")
     add_configs("cpplib", {description = "Build HDF5 C++ Library", default = false, type = "boolean"})
 
     add_deps("cmake")
-    if is_plat("windows") then
+    if is_plat("windows", "mingw") then
         add_syslinks("shlwapi")
-    elseif is_plat("linux") then
+    elseif is_plat("linux", "android") then
         add_syslinks("dl")
     end
 
@@ -42,7 +42,7 @@ package("hdf5")
         if package:config("szip") then
             package:add("deps", "szip")
         end
-        if package:is_plat("windows") and package:config("shared") then
+        if package:is_plat("windows", "mingw") and package:config("shared") then
             package:add("defines", "H5_BUILT_AS_DYNAMIC_LIB")
         end
 
@@ -55,7 +55,7 @@ package("hdf5")
         package:mark_as_pathenv("HDF5_ROOT")
     end)
 
-    on_install("windows", "macosx", "linux", "bsd", function (package)
+    on_install("!wasm", function (package)
         -- remove postfix
         if os.isfile("config/cmake/HDFMacros.cmake") then
             io.replace("config/cmake/HDFMacros.cmake", "if(NOT CMAKE_DEBUG_POSTFIX)", "if(0)", {plain = true})
@@ -80,6 +80,9 @@ package("hdf5")
         table.insert(configs, "-DHDF5_BUILD_CPP_LIB=" .. (package:config("cpplib") and "ON" or "OFF"))
         table.insert(configs, "-DHDF5_ENABLE_Z_LIB_SUPPORT=" .. (package:config("zlib") and "ON" or "OFF"))
         table.insert(configs, "-DHDF5_ENABLE_SZIP_SUPPORT=" .. (package:config("szip") and "ON" or "OFF"))
+        if package:is_plat("mingw") then
+            table.insert(configs, "-DHDF5_ENABLE_NONSTANDARD_FEATURE_FLOAT16=OFF")
+        end
         import("package.tools.cmake").install(package, configs)
         package:addenv("HDF5_ROOT", "cmake")
         package:addenv("PATH", "bin")

@@ -1,0 +1,65 @@
+diff --git a/3rdparty/mlas/CMakeLists.txt b/3rdparty/mlas/CMakeLists.txt
+index 4be3cd3..97d47f3 100644
+--- a/3rdparty/mlas/CMakeLists.txt
++++ b/3rdparty/mlas/CMakeLists.txt
+@@ -119,6 +119,9 @@ if(MLAS_X86_64 OR MLAS_X86 OR MLAS_ARM64 OR MLAS_LOONGARCH64)
+   set(_MLAS_REQUIRES_ASM TRUE)
+ endif()
+ 
++if(WIN32 AND NOT MLAS_ARM64)
++  return()
++endif()
+ include(CheckLanguage)
+ set(MLAS_HAS_ASM FALSE CACHE INTERNAL "" FORCE)
+ if(MSVC AND MLAS_ARM64)
+diff --git a/cmake/OpenCVFindAVIF.cmake b/cmake/OpenCVFindAVIF.cmake
+index 04d05c4..b8a31fb 100644
+--- a/cmake/OpenCVFindAVIF.cmake
++++ b/cmake/OpenCVFindAVIF.cmake
+@@ -35,7 +35,8 @@ else()
+ 
+      # Look for the library.
+     FIND_LIBRARY(AVIF_LIBRARY NAMES avif)
+-    MARK_AS_ADVANCED(AVIF_LIBRARY)
++    FIND_LIBRARY(AVIF_YUV_LIBRARY NAMES yuv)
++    MARK_AS_ADVANCED(AVIF_LIBRARY AVIF_YUV_LIBRARY)
+ 
+     # handle the QUIETLY and REQUIRED arguments and set AVIF_FOUND to TRUE if
+     # all listed variables are TRUE
+@@ -51,6 +52,9 @@ if(NOT AVIF_FOUND)
+ endif()
+ 
+ SET(AVIF_LIBRARIES ${AVIF_LIBRARY})
++if(AVIF_YUV_LIBRARY)
++  LIST(APPEND AVIF_LIBRARIES ${AVIF_YUV_LIBRARY})
++endif()
+ SET(AVIF_INCLUDE_DIRS ${AVIF_INCLUDE_DIR})
+ 
+ # unset(libavif_VERSION) # For debugging: uncomment to test fallback version extraction when find_package(libavif) cannot find libavif
+diff --git a/cmake/OpenCVFindHarfBuzz.cmake b/cmake/OpenCVFindHarfBuzz.cmake
+index a632c72..aa33444 100644
+--- a/cmake/OpenCVFindHarfBuzz.cmake
++++ b/cmake/OpenCVFindHarfBuzz.cmake
+@@ -73,6 +73,9 @@ if(WITH_HARFBUZZ)
+       if(HARFBUZZ_HAS_RASTER)
+         set(HARFBUZZ_INCLUDE_DIR "${_hb_inc}" CACHE INTERNAL "")
+         set(HARFBUZZ_LIBRARIES "${_hb_libs}" CACHE INTERNAL "")
++        # xmake: pkg_check_modules left non-raster values in the directory scope
++        set(HARFBUZZ_INCLUDE_DIR "${_hb_inc}")
++        set(HARFBUZZ_LIBRARIES "${_hb_libs}")
+         set(HAVE_HARFBUZZ 1)
+       else()
+         message(STATUS "HarfBuzz: found system version ${HARFBUZZ_VERSION} but it lacks the hb-raster API; building the bundled copy instead")
+diff --git a/modules/imgcodecs/src/grfmt_avif.cpp b/modules/imgcodecs/src/grfmt_avif.cpp
+index d17ddf4..7dd047f 100644
+--- a/modules/imgcodecs/src/grfmt_avif.cpp
++++ b/modules/imgcodecs/src/grfmt_avif.cpp
+@@ -447,7 +447,7 @@ bool AvifEncoder::writeanimation(const Animation& animation,
+ #ifdef OPENCV_IMGCODECS_AVIF_SUPPORT_16BIT
+   if(bit_depth == 16) {
+     // Encoding 16-bit AVIF animations should fail due to a libavif limitation.
+-    CV_CheckEQ(animation.frames.size(), 1L, "16-bit encoding only supports a single still image, not animation.");
++    CV_CheckEQ(animation.frames.size(), (size_t)1, "16-bit encoding only supports a single still image, not animation.");
+ 
+     encoder_->sampleTransformRecipe = (do_lossless)?
+                                       AVIF_SAMPLE_TRANSFORM_BIT_DEPTH_EXTENSION_12B_4B: // lossless
