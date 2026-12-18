@@ -29,17 +29,38 @@ package("whisper.cpp")
         add_configs("clblast", { description = "use CLBlast", default = false, type = "boolean", readonly = true})
     end
     add_configs("perf", { description = "Enable perf timings", default = false, type = "boolean"})
+    add_configs("openmp", {description = "Enable OpenMP", default = false, type = "boolean"})
 
     add_deps("cmake")
+
+    on_load(function (package)
+        if package:config("openmp") then
+            package:add("deps", "openmp")
+        end
+        if package:version() and package:version():ge("1.9.6") then
+            package:add("links", "whisper", "parakeet", "ggml", "ggml-cpu", "ggml-base")
+        else
+            package:add("links", "whisper")
+        end
+    end)
 
     on_install("windows", "linux", "mingw", "msys", "android", "wasm", function (package)
         local configs = {"-DWHISPER_BUILD_TESTS=OFF", "-DWHISPER_BUILD_EXAMPLES=OFF"}
         if package:version() and package:version():ge("1.9.6") then
             table.insert(configs, "-DWHISPER_BUILD_SERVER=OFF")
+            table.insert(configs, "-DGGML_OPENMP=" .. (package:config("openmp") and "ON" or "OFF"))
+            if package:is_plat("windows") and package:is_arch("arm64") then
+                table.insert(configs, "-DGGML_NATIVE=ON")
+            else
+                table.insert(configs, "-DGGML_NATIVE=OFF")
+            end
             table.insert(configs, "-DGGML_AVX=" .. (package:config("avx") and "ON" or "OFF"))
             table.insert(configs, "-DGGML_AVX2=" .. (package:config("avx2") and "ON" or "OFF"))
             table.insert(configs, "-DGGML_FMA=" .. (package:config("fma") and "ON" or "OFF"))
             table.insert(configs, "-DGGML_F16C=" .. (package:config("f16c") and "ON" or "OFF"))
+            if package:is_arch("i386", "i686", "x86") then
+                table.insert(configs, "-DGGML_BMI2=OFF")
+            end
             if package:is_plat("macosx") then
                 table.insert(configs, "-DGGML_ACCELERATE=" .. (package:config("accelerate") and "ON" or "OFF"))
                 table.insert(configs, "-DWHISPER_COREML=" .. (package:config("coreml") and "ON" or "OFF"))
