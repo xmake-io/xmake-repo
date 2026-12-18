@@ -1,0 +1,38 @@
+diff --git a/cmake/OpenCVFindAVIF.cmake b/cmake/OpenCVFindAVIF.cmake
+index 26195a7..7aa50a0 100644
+--- a/cmake/OpenCVFindAVIF.cmake
++++ b/cmake/OpenCVFindAVIF.cmake
+@@ -34,7 +34,8 @@ else()
+ 
+      # Look for the library.
+     FIND_LIBRARY(AVIF_LIBRARY NAMES avif)
+-    MARK_AS_ADVANCED(AVIF_LIBRARY)
++    FIND_LIBRARY(AVIF_YUV_LIBRARY NAMES yuv)
++    MARK_AS_ADVANCED(AVIF_LIBRARY AVIF_YUV_LIBRARY)
+ 
+     # handle the QUIETLY and REQUIRED arguments and set AVIF_FOUND to TRUE if
+     # all listed variables are TRUE
+@@ -42,5 +43,8 @@ else()
+     FIND_PACKAGE_HANDLE_STANDARD_ARGS(AVIF DEFAULT_MSG AVIF_LIBRARY AVIF_INCLUDE_DIR)
+ 
+     SET(AVIF_LIBRARIES ${AVIF_LIBRARY})
++    if(AVIF_YUV_LIBRARY)
++      LIST(APPEND AVIF_LIBRARIES ${AVIF_YUV_LIBRARY})
++    endif()
+     SET(AVIF_INCLUDE_DIRS ${AVIF_INCLUDE_DIR})
+ endif()
+diff --git a/modules/imgcodecs/CMakeLists.txt b/modules/imgcodecs/CMakeLists.txt
+--- a/modules/imgcodecs/CMakeLists.txt
++++ b/modules/imgcodecs/CMakeLists.txt
+@@ -15,6 +15,10 @@
+ 
+ if (HAVE_AVIF)
+   ocv_include_directories(${AVIF_INCLUDE_DIR})
+-  list(APPEND GRFMT_LIBS ${AVIF_LIBRARY})
++  if (AVIF_LIBRARIES)
++    list(APPEND GRFMT_LIBS ${AVIF_LIBRARIES})
++  else()
++    list(APPEND GRFMT_LIBS ${AVIF_LIBRARY})
++  endif()
+ endif()
+ 

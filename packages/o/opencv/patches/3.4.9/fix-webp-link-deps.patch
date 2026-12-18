@@ -1,0 +1,21 @@
+diff --git a/cmake/OpenCVFindWebP.cmake b/cmake/OpenCVFindWebP.cmake
+index 24f4f93..66dc9d8 100644
+--- a/cmake/OpenCVFindWebP.cmake
++++ b/cmake/OpenCVFindWebP.cmake
+@@ -21,6 +21,7 @@ else()
+ 
+     # Look for the library.
+     FIND_LIBRARY(WEBP_LIBRARY NAMES webp)
++    FIND_LIBRARY(WEBP_SHARPYUV_LIBRARY NAMES sharpyuv)
+     MARK_AS_ADVANCED(WEBP_LIBRARY)
+ 
+     # handle the QUIETLY and REQUIRED arguments and set WEBP_FOUND to TRUE if
+@@ -29,5 +30,8 @@ else()
+     FIND_PACKAGE_HANDLE_STANDARD_ARGS(WebP DEFAULT_MSG WEBP_LIBRARY WEBP_INCLUDE_DIR)
+ 
+     SET(WEBP_LIBRARIES ${WEBP_LIBRARY})
++    if(WEBP_SHARPYUV_LIBRARY)
++        LIST(APPEND WEBP_LIBRARIES ${WEBP_SHARPYUV_LIBRARY})
++    endif()
+     SET(WEBP_INCLUDE_DIRS ${WEBP_INCLUDE_DIR})
+ endif()
