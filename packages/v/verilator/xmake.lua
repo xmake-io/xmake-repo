@@ -39,12 +39,30 @@ package("verilator")
             package:add("deps", "bison")
             package:add("deps", "python 3.x", {kind = "binary"})
         end
-        package:mark_as_pathenv("VERILATOR_ROOT")
-        package:addenv("VERILATOR_ROOT", ".")
+    end)
+
+    on_fetch(function (package, opt)
+        if opt.system then
+            local verilator = package:find_tool("verilator", {system = true})
+            if verilator then
+                -- deduce VERILATOR_ROOT from system verilator
+                try { function ()
+                    local root = os.iorunv(verilator.program, {"--getenv", "VERILATOR_ROOT"})
+                    if root then
+                        package:mark_as_pathenv("VERILATOR_ROOT")
+                        package:addenv("VERILATOR_ROOT", root:trim())
+                    end
+                end }
+                return verilator
+            end
+        end
     end)
 
     on_install(function (package)
         import("package.tools.cmake")
+
+        package:mark_as_pathenv("VERILATOR_ROOT")
+        package:addenv("VERILATOR_ROOT", ".")
 
         if is_subhost("msys") then
             io.replace("CMakeLists.txt", "if(WIN32)", "if(0)", {plain = true})
