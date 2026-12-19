@@ -32,6 +32,17 @@ package("re2")
         add_syslinks("pthread")
     end
 
+    if on_check then
+        on_check("android", function (package)
+            local version = package:version()
+            if version and version:ge("2026.12.08") then
+                local ndk = package:toolchain("ndk")
+                local ndkver = ndk:config("ndkver")
+                assert(ndkver and tonumber(ndkver) >= 27, "package(re2): need ndk version >= 27 for android since 2026.12.08")
+            end
+        end)
+    end
+
     on_load(function (package)
         local version = package:version()
         if version and version:ge("2024.06.01") and package:is_plat("mingw") then
