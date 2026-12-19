@@ -5,6 +5,7 @@ package("mariadb-connector-c")
 
     add_urls("https://github.com/mariadb-corporation/mariadb-connector-c/archive/refs/tags/v$(version).tar.gz")
 
+    add_versions("3.4.12", "afcd5365edf3e50cf008bc83ad75e16f414229636560d963d5bbbe08a6bf5a65")
     add_versions("3.4.11", "7cdb35c571dd0c187f806f569285829d31b4aba4feb93957a034b0b1e887e276")
     add_versions("3.4.9", "2c70b74393d589df0bde9b3e17cb7b571d30a45aaf006eda7a273120fb660f3a")
     add_versions("3.4.8", "ced7e5063c91fe2bfafd9d63a759490fe53e81df80599a9abad01c570c202f0c")
