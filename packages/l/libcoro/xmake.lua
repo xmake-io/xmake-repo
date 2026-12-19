@@ -60,6 +60,10 @@ package("libcoro")
         if not package:config("shared") then
             package:add("defines", "CORO_STATIC_DEFINE")
         end
+        if package:is_plat("wasm") then
+            package:add("cxflags", "-fwasm-exceptions")
+            package:add("ldflags", "-fwasm-exceptions")
+        end
     end)
 
     on_install("!android", function (package)
