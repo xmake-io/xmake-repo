@@ -43,18 +43,7 @@ package("verilator")
 
     on_fetch(function (package, opt)
         if opt.system then
-            local verilator = package:find_tool("verilator", {system = true})
-            if verilator then
-                -- deduce VERILATOR_ROOT from system verilator
-                try { function ()
-                    local root = os.iorunv(verilator.program, {"--getenv", "VERILATOR_ROOT"})
-                    if root then
-                        package:mark_as_pathenv("VERILATOR_ROOT")
-                        package:addenv("VERILATOR_ROOT", root:trim())
-                    end
-                end }
-                return verilator
-            end
+            return package:find_tool("verilator", {system = true})
         end
     end)
 
