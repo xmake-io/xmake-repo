@@ -45,7 +45,9 @@ package("cosmocc")
     add_versions("4.0.0", "15d8ab4442c94ce925f1d59884c772ab817af5e2889549c21ce5fa11c5d773bc")
     add_versions("4.0.1", "aa9cde34c082d92fb736cc0a1178cdf955894b9e0f80db75e4dea8e5b8ed7238")
     add_versions("4.0.2", "85b8c37a406d862e656ad4ec14be9f6ce474c1b436b9615e91a55208aced3f44")
-    
+    add_versions("5.0.0", "a452a98100902479a8f36eda9c2b5f99556784127799609b01bb4cffc345efe0")
+    add_versions("5.1.0", "5b315854a1700760dbb9bd4b0278e924b55cbc368d233cce429c7e6d0ea2ca69")
+
 
     set_policy("package.precompiled", false)
 
