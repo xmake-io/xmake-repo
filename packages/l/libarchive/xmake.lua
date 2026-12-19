@@ -64,6 +64,7 @@ package("libarchive")
 
     on_install("windows", "linux", "macosx", function (package)
         local configs = {"-DENABLE_TEST=OFF",
+                         "-DENABLE_WERROR=OFF",
                          "-DENABLE_CAT=OFF",
                          "-DENABLE_TAR=OFF",
                          "-DENABLE_CPIO=OFF",
