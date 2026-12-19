@@ -19,12 +19,14 @@ package("re2")
     add_versions("2025.07.17", "41bea2a95289d112e7c2ccceeb60ee03d54269e7fe53e3a82bab40babdfa51ef")
     add_versions("2025.08.12", "2f3bec634c3e51ea1faf0d441e0a8718b73ef758d7020175ed7e352df3f6ae12")
     add_versions("2025.11.05", "87f6029d2f6de8aa023654240a03ada90e876ce9a4676e258dd01ea4c26ffd67")
+    add_versions("2026.12.08", "d1f900f69d85bf46f5c3245b447d19f1830cc0d965bc8a5554545489d5244e0e")
 
     add_versions("git:2025.07.17", "2025-07-17")
     add_versions("git:2025.08.12", "2025-08-12")
     add_versions("git:2025.11.05", "2025-11-05")
+    add_versions("git:2026.12.08", "2026-12-08")
 
-    add_deps("cmake", "abseil <=20260107.0")
+    add_deps("cmake")
 
     if is_plat("linux", "bsd", "mingw") then
         add_syslinks("pthread")
@@ -34,6 +36,11 @@ package("re2")
         local version = package:version()
         if version and version:ge("2024.06.01") and package:is_plat("mingw") then
             package:add("syslinks", "dbghelp")
+        end
+        if version and version:le("2025.11.05") then
+            package:add("deps", "abseil <=20260107.1")
+        else
+            package:add("deps", "abseil")
         end
     end)
 
