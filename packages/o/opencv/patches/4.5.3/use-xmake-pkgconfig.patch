@@ -1,0 +1,29 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index f05adb3..a52b330 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -690,6 +690,11 @@ if(UNIX)
+ elseif(WIN32)
+   include(CheckIncludeFile)
+   include(CheckSymbolExists)
++  # xmake: allow pkg-config on Windows to use package-manager provided libraries
++  if(NOT PkgConfig_FOUND AND NOT OPENCV_DISABLE_PKG_CONFIG
++      AND (NOT CMAKE_CROSSCOMPILING OR DEFINED ENV{PKG_CONFIG_LIBDIR} OR DEFINED ENV{PKG_CONFIG_SYSROOT_DIR}))
++    find_package(PkgConfig QUIET)
++  endif()
+ 
+   if(OPENCV_ENABLE_MEMALIGN)
+     CHECK_INCLUDE_FILE(malloc.h HAVE_MALLOC_H)
+diff --git a/cmake/OpenCVUtils.cmake b/cmake/OpenCVUtils.cmake
+index d7097fd..cd3a838 100644
+--- a/cmake/OpenCVUtils.cmake
++++ b/cmake/OpenCVUtils.cmake
+@@ -870,6 +870,8 @@ macro(ocv_check_modules define)
+             OR flag STREQUAL "-lstdc++"
+         )
+           list(APPEND _libs "${flag}")
++        elseif(flag MATCHES "\\.lib$")
++          list(APPEND _libs "${flag}")
+         elseif(flag MATCHES "^-l(.*)")
+           set(_lib "${CMAKE_MATCH_1}")
+           if(_libs_paths)

@@ -1,0 +1,24 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index a9321d0..9e219fc 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -927,4 +927,17 @@ endif()
+ if(WITH_QUIRC)
+-  add_subdirectory(3rdparty/quirc)
+-  set(HAVE_QUIRC TRUE)
++  if(OPENCV_FORCE_3RDPARTY_BUILD)
++    add_subdirectory(3rdparty/quirc)
++    set(HAVE_QUIRC TRUE)
++  else()
++    find_path(QUIRC_INCLUDE_DIR quirc.h)
++    find_library(QUIRC_LIBRARY NAMES quirc)
++    if(QUIRC_INCLUDE_DIR AND QUIRC_LIBRARY)
++      add_library(quirc UNKNOWN IMPORTED)
++      set_target_properties(quirc PROPERTIES
++        IMPORTED_LOCATION "${QUIRC_LIBRARY}"
++        INTERFACE_INCLUDE_DIRECTORIES "${QUIRC_INCLUDE_DIR}")
++      set_property(GLOBAL PROPERTY QUIRC_INCLUDE_DIR "${QUIRC_INCLUDE_DIR}")
++      set(HAVE_QUIRC TRUE)
++    endif()
++  endif()
+ endif()
