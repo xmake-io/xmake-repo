@@ -6,6 +6,8 @@ package("pcre2")
     add_urls("https://github.com/PCRE2Project/pcre2/releases/download/pcre2-$(version)/pcre2-$(version).tar.gz",
              "https://github.com/PCRE2Project/pcre2.git")
 
+    add_versions("10.50", "6b82c13aec938cc8187e31d067277160ebd2262524c3ecd2dbf392511d623e4d")
+    add_versions("10.49", "929f0b20e62879252a15886b06c89f1edef61a363cbd5826fb041080a5e557ae")
     add_versions("10.47", "c08ae2388ef333e8403e670ad70c0a11f1eed021fd88308d7e02f596fcd9dc16")
     add_versions("10.44", "86b9cb0aa3bcb7994faa88018292bc704cdbb708e785f7c74352ff6ea7d3175b")
     add_versions("10.43", "889d16be5abb8d05400b33c25e151638b8d4bac0e2d9c76e9d6923118ae8a34e")
@@ -35,6 +37,9 @@ package("pcre2")
         local suffix = ""
         if package:is_plat("windows") and package:is_debug() then
             suffix = "d"
+        end
+        if package:is_plat("windows") and package:version():ge("10.50") and not package:config("shared") then
+            suffix = suffix .. "-static"
         end
         package:add("links", "pcre2-posix" .. suffix)
         local widths = bitwidth:split(",")
