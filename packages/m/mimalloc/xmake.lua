@@ -53,9 +53,14 @@ package("mimalloc")
         add_syslinks("atomic")
     end
 
-    on_load(function (package)
-        if package:is_plat("bsd") and not package:config("shared") and package:version() and package:version():eq("3.6.1") then
-            package:add("syslinks", "execinfo", "util")
+    on_load("bsd", function (package)
+        local version = package:version()
+        if not package:config("shared") and version and version:ge("3.6.1") then
+            package:add("syslinks", "execinfo")
+            if version:eq("3.6.1") then
+                -- FreeBSD profiling used kinfo_getvmmap before switching to sysctl.
+                package:add("syslinks", "util")
+            end
         end
     end)
 
