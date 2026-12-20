@@ -6,6 +6,7 @@ package("mimalloc")
     set_urls("https://github.com/microsoft/mimalloc/archive/refs/tags/$(version).zip",
              "https://github.com/microsoft/mimalloc.git")
 
+    add_versions("v3.7.2", "907e9ca843ae508e9a7de91d73caa979a561d5a30a6909e43aebc8bba689d678")
     add_versions("v3.6.1", "e260cf2fb7def925b3199c3ce881f81dbdc135c01092aee0e0002538a3ac8593")
     add_versions("v3.5.3", "97e672db18c36093378e30cc234f4625ad37b95ca9a270336752d3f3011323e9")
     add_versions("v3.5.0", "3590f85899561c005a5aacd756a3b555c731a700dc70c87f1642030a57653007")
@@ -52,9 +53,14 @@ package("mimalloc")
         add_syslinks("atomic")
     end
 
-    on_load(function (package)
-        if package:is_plat("bsd") and not package:config("shared") and package:version() and package:version():eq("3.6.1") then
-            package:add("syslinks", "execinfo", "util")
+    on_load("bsd", function (package)
+        local version = package:version()
+        if not package:config("shared") and version and version:ge("3.6.1") then
+            package:add("syslinks", "execinfo")
+            if version:eq("3.6.1") then
+                -- FreeBSD profiling used kinfo_getvmmap before switching to sysctl.
+                package:add("syslinks", "util")
+            end
         end
     end)
 
