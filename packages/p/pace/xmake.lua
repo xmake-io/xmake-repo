@@ -5,6 +5,10 @@ package("pace")
 
     add_urls("https://github.com/TabNahida/PACE/archive/refs/tags/v$(version).tar.gz",
              "https://github.com/TabNahida/PACE.git")
+    add_versions("1.3.0", "8690ab445d206eb8ac7a857412cdfe1345d05a95c3ae7eebb5303bbeb6f05e21")
+    add_versions("1.2.3", "83e801414fb58451d5af3d64307bb7368057cdb9ed003b23d9924715a4b6ef98")
+    add_versions("1.2.2", "1da36ad66257f12a5364a6cde17ef433f0b60f3143c984b0810b1e0d0a6d2645")
+    add_versions("1.2.1", "59435a5fa60ce23c58f2eff9d710206ec1861f7665eedfa32f37e288b5248db2")
     add_versions("1.2.0", "35f573d0ea81500ea2184956e7aa5135a5b79a0e682731839516909583f85e3b")
     add_versions("1.1.2", "10fadb11b3fce13304a962310b0d75850e846c8565647e6fd5a11dae5089ff87")
     add_versions("1.1.1", "55ae924773b16646a5512b37a6c6fb4cf763e85ad84ee85c46f88a19ef7340a8")
@@ -24,6 +28,8 @@ package("pace")
     add_configs("websocket", {description = "Enable WebSocket.", default = true, type = "boolean"})
     add_configs("tls", {description = "Enable TLS/HTTPS.", default = false, type = "boolean"})
     add_configs("dns", {description = "Enable the asynchronous DNS resolver.", default = false, type = "boolean"})
+    add_configs("p2p", {description = "Enable standalone UDP ICE, TURN/UDP and direct TCP peers (PACE >= 1.3.0).", default = false, type = "boolean"})
+    add_configs("webrtc", {description = "Enable experimental WebRTC DataChannels with P2P and DNS (PACE >= 1.3.0).", default = false, type = "boolean"})
     add_configs("proxy", {description = "Enable SOCKS5 and outbound proxy chains (PACE >= 1.0.0).", default = false, type = "boolean"})
     add_configs("socks5_gssapi", {description = "Enable GSS-API authentication for SOCKS5, with the proxy (PACE >= 1.0.0).", default = false, type = "boolean"})
     add_configs("modules", {description = "Provide the C++20 named module (PACE >= 0.6.0).", default = false, type = "boolean"})
@@ -39,6 +45,11 @@ package("pace")
     add_configs("profiling", {description = "Enable intrusive per-thread stage timings.", default = false, type = "boolean"})
 
     on_load(function (package)
+        local webrtc = package:config("webrtc")
+        local p2p = package:config("p2p") or webrtc
+        if p2p and package:version() and package:version():lt("1.3.0") then
+            raise("package(pace): p2p and webrtc require PACE >= 1.3.0")
+        end
         local quic = package:config("quic") or package:config("http3")
         if package:config("uring") and package:is_plat("linux") then
             package:add("deps", "liburing 2.12")
@@ -91,10 +102,13 @@ package("pace")
         local tls = package:config("tls") or quic
         local gssapi = package:config("socks5_gssapi")
         local proxy = package:config("proxy") or gssapi
-        local dns = package:config("dns") or proxy
-        if tls then
+        local dns = package:config("dns") or proxy or webrtc
+        local crypto = tls or p2p
+        if crypto then
             local providers = {["aws-lc"] = "aws-lc v5.12.0", openssl = "openssl3 3.5.7", openssl4 = "openssl4 4.0.3"}
             package:add("deps", providers[package:config("crypto")])
+        end
+        if tls then
             local codecs = {zlib = "zlib v1.3.2", brotli = "brotli v1.2.1", zstd = "zstd v1.5.7"}
             for _, codec in ipairs(package:config("certificate_compression"):split(",", {plain = true})) do
                 if codecs[codec] then
@@ -111,17 +125,19 @@ package("pace")
             http1 = package:config("http1"),
             dns_encrypted = package:config("dns") and tls,
             proxy = proxy,
+            webrtc = webrtc,
+            p2p = p2p,
             webtransport = (not package:version() or package:version():ge("1.1.0")) and package:config("http3") and package:config("webtransport"),
             http3 = package:config("http3"),
             http2 = package:config("http2"),
             quic = quic,
             dns = dns,
             tls = tls,
-            crypto = tls
+            crypto = crypto
         }
         -- Static libraries must precede the PACE modules they depend on.
         for _, name in ipairs({"module", "http_client", "websocket", "http1", "dns_encrypted", "webtransport", "proxy", "http3", "http2",
-                               "quic", "dns", "tls", "crypto"}) do
+                               "quic", "webrtc", "p2p", "dns", "tls", "crypto"}) do
             if enabled[name] then
                 package:add("links", "pace_" .. name)
                 if name ~= "module" then
@@ -158,15 +174,15 @@ package("pace")
                 end
                 package:add("syslinks", "resolv")
             end
-            if tls then
+            if crypto then
                 package:add("frameworks", "Security")
             end
-            if tls or (dns and package:is_plat("macosx")) then
+            if crypto or (dns and package:is_plat("macosx")) then
                 package:add("frameworks", "CoreFoundation")
             end
         end
         if package:is_plat("windows", "mingw") then
-            if tls then
+            if crypto then
                 package:add("syslinks", "crypt32")
             end
             if dns then
@@ -306,6 +322,8 @@ package("pace")
                 io.replace("xmake/packages.lua", "{configs = openssl_configs}", "{}", {plain = true})
             end
         end
+        if package:config("p2p") then configs.p2p = true end
+        if package:config("webrtc") then configs.webrtc = true end
         import("package.tools.xmake").install(package, configs)
     end)
 
@@ -334,6 +352,13 @@ package("pace")
             #ifdef PACE_HAS_HTTP1
                 pace::http::app app;
                 app.get("/", [] { return pace::http::text("ok"); });
+            #endif
+            #ifdef PACE_HAS_P2P
+                (void)pace::p2p::make_credentials();
+            #endif
+            #ifdef PACE_HAS_WEBRTC
+                const std::byte der[]{std::byte{1}};
+                (void)pace::webrtc::certificate_fingerprint(der);
             #endif
             #ifdef PACE_HAS_QUIC
                 pace::io_context io;
