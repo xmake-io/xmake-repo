@@ -6,6 +6,7 @@ package("manifold")
     set_urls("https://github.com/elalish/manifold/archive/refs/tags/$(version).tar.gz",
              "https://github.com/elalish/manifold.git")
 
+    add_versions("v4.0.0", "9de660d74004d2fd0ee13f5c05638069130e3ca9afc4ef75d2089283788ab13e")
     add_versions("v3.5.5", "e4542acaa8852e7151928a78f908711bf30f4da5132c0f735f1ba739997e19d1")
     add_versions("v3.5.3", "ebdbd7276f2df34690fb7d17d239f265446570152d712f5c951b7729eaa1f72f")
     add_versions("v3.5.2", "35cb5e0d78882f461ec39b17d8f09c2aceca761356f3ce948e3f3908289b8f2e")
@@ -80,6 +81,11 @@ package("manifold")
         table.insert(configs, "-DTRACY_ENABLE=" .. (package:config("tracy") and "ON" or "OFF"))
         table.insert(configs, "-DMANIFOLD_DEBUG=" .. (package:is_debug() and "ON" or "OFF"))
         table.insert(configs, "-DMANIFOLD_ASSERT=" .. (package:is_debug() and "ON" or "OFF"))
+        if package:is_plat("mingw") and package:is_arch("i386", "i686") and
+           package:version() and package:version():ge("4.0.0") then
+            -- Avoid x87 excess precision in the C binding's static assertion.
+            table.insert(configs, "-DMANIFOLD_FLAGS=-msse2;-mfpmath=sse")
+        end
         import("package.tools.cmake").install(package, configs)
     end)
 
