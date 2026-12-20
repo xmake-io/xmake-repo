@@ -81,6 +81,11 @@ package("manifold")
         table.insert(configs, "-DTRACY_ENABLE=" .. (package:config("tracy") and "ON" or "OFF"))
         table.insert(configs, "-DMANIFOLD_DEBUG=" .. (package:is_debug() and "ON" or "OFF"))
         table.insert(configs, "-DMANIFOLD_ASSERT=" .. (package:is_debug() and "ON" or "OFF"))
+        if package:is_plat("mingw") and package:is_arch("i386", "i686") and
+           package:version() and package:version():ge("4.0.0") then
+            -- Avoid x87 excess precision in the C binding's static assertion.
+            table.insert(configs, "-DMANIFOLD_FLAGS=-msse2;-mfpmath=sse")
+        end
         import("package.tools.cmake").install(package, configs)
     end)
 
