@@ -8,7 +8,7 @@ package("mbrola")
 
     add_patches("2025.07.20", "patches/2025.07.20/input-fifo-readline-type.patch", "632a5856cb88308645fa26dfaadca0f6723730f39ce02681056ea6fbf7a942e9")
     add_patches("2025.07.20", "patches/2025.07.20/onechannel-nonmsvc-includes.patch", "3e6116b0ad03dd93cba72db7fafe5211846a174cda90df5df31a7dc29bd192ea")
-    add_patches("2025.07.20", "patches/2025.07.20/endian-detection.patch", "23b91ed117dec9aef360a2b3a392f0ffb69d0764fd61e24615eb1af49d7fc859")
+    add_patches("2025.07.20", "patches/2025.07.20/endian-detection.patch", "580d835465f58eb8d1b712b6b5d3b92d480ef3bad7674a6b123d093571ced4c8")
     add_patches("2025.07.20", "patches/2025.07.20/dll-define.patch", "d4d72b9fdcf9fb85ac06f087b0ad70e50db00b9de6f65df4bf7e6d232079e591")
 
     add_configs("standalone", {description = "Build standalone mbrola synthesizer", default = false, type = "boolean"})
