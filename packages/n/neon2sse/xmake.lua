@@ -7,17 +7,6 @@ package("neon2sse")
     add_urls("https://github.com/intel/ARM_NEON_2_x86_SSE.git")
     add_versions("2026.11.23", "8d623bb834cbd65b22dfe352800490223d78d32c")
 
-    local function needs_msse2(package)
-        return package:is_arch("x86", "i386", "i686")
-            and package:has_tool("cxx", "gcc", "clang")
-    end
-
-    on_load(function (package)
-        if needs_msse2(package) then
-            package:add("cxflags", "-msse2")
-        end
-    end)
-
     on_check(function (package)
         assert(package:is_arch("x86", "i386", "i686", "x64", "x86_64"),
             "package(neon2sse): only supports x86/x64")
@@ -29,7 +18,7 @@ package("neon2sse")
 
     on_test(function (package)
         local configs = {languages = "c++11"}
-        if needs_msse2(package) then
+        if package:is_arch("x86", "i386", "i686") and package:has_tool("cxx", "gcc", "clang") then
             configs.cxflags = "-msse2"
         end
         assert(package:check_cxxsnippets({test = [[
