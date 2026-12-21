@@ -32,13 +32,9 @@ target("mbrola")
         add_defines("TARGET_OS_DOS")
     end
 
-    if is_plat("windows", "mingw", "msys") or is_arch("i386", "x86", "x64", "x86_64") then
-        add_defines("LITTLE_ENDIAN")
-    end
-
     if is_kind("shared") then
         if is_plat("windows", "mingw", "msys") then
-            add_defines("DLL")
+            add_defines("MBROLA_DLL")
             add_files("VisualC/mbrolalib/dllmain.c")
             add_files("VisualC/mbrolalib/mbrola.def")
         else
@@ -72,10 +68,6 @@ if has_config("standalone") then
         else
             add_defines("SIGNAL")
             add_syslinks("m")
-        end
-
-        if is_plat("windows", "mingw", "msys") or is_arch("i386", "x86", "x64", "x86_64") then
-            add_defines("LITTLE_ENDIAN")
         end
 
         if is_plat("linux", "bsd", "android", "cross") then

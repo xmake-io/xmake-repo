@@ -1,0 +1,21 @@
+--- a/LibOneChannel/onechannel.c
++++ b/LibOneChannel/onechannel.c
+@@ -68,16 +68,15 @@
+ /* Visual C++ behave differently in handling include headers
+  * Also, close_InputFifo isn't accessible by linker since it was explicitly static
+  */
+-#ifdef _MSC_VER
+ #include "fifo.h"
+ #include "input_fifo.h"
+ #include "phonbuff.h"
+ 
+-void close_InputFifo(Input* in)
++/* close_InputFifo is static in input_fifo.c */
++static void close_InputFifo(Input* in)
+ {
+ 	MBR_free(in);
+ }
+-#endif
+ 
+ /* 
+  * Globals:  main objects of the channel one 
