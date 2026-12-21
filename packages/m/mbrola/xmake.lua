@@ -18,6 +18,9 @@ package("mbrola")
     end)
 
     on_install(function (package)
+        io.replace("Parser/input_fifo.c",
+            "static int readline_InputFifo(Input* in, char *line, int size)",
+            "static long readline_InputFifo(Input* in, char *line, int size)", {plain = true})
         os.cp(path.join(package:scriptdir(), "port", "xmake.lua"), "xmake.lua")
         local configs = {standalone = package:config("standalone")}
         import("package.tools.xmake").install(package, configs)
