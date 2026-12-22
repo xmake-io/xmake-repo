@@ -29,6 +29,7 @@ target("cld2")
     set_languages("c++14")
     add_includedirs("internal", "public")
     add_cxxflags("/wd4838", "/wd5208", "/wd4477", {tools = {"cl", "clang_cl"}})
+    add_cxflags("-Wno-narrowing", {tools = {"gcc", "clang"}})
     add_files(table.unpack(common))
 
     if has_config("full") then
