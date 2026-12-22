@@ -4,6 +4,7 @@ package("nghttp2")
     set_license("MIT")
 
     add_urls("https://github.com/nghttp2/nghttp2/releases/download/v$(version)/nghttp2-$(version).tar.gz")
+    add_versions("1.72.0", "443b05d6cae9ffe934257d350c6fb93a68d0a082503f09030a08f4b32d798dcd")
     add_versions("1.71.0", "0cdd35ecec77919b4b7b245f87fe8d2216e3d62da854eb0838c594ff058042fc")
     add_versions("1.70.0", "aa317e2cf9dca6afa0aed68f8fad6ff303ec6982e25a78c75c0b65e2b9b3ded5")
     add_versions("1.69.0", "c866b7477cbb7512ab6863a685027adbb1bb8da8fc3bab7429ed43d3281d5aa9")
