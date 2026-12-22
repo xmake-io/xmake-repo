@@ -1,0 +1,12 @@
+diff --git a/cmake/OpenCVFindProtobuf.cmake b/cmake/OpenCVFindProtobuf.cmake
+--- a/cmake/OpenCVFindProtobuf.cmake
++++ b/cmake/OpenCVFindProtobuf.cmake
+@@ -41,3 +41,8 @@
+ 
++  if(Protobuf_FOUND AND Protobuf_PROTOC_EXECUTABLE AND NOT TARGET protobuf::protoc)
++    add_executable(protobuf::protoc IMPORTED)
++    set_target_properties(protobuf::protoc PROPERTIES IMPORTED_LOCATION "${Protobuf_PROTOC_EXECUTABLE}")
++  endif()
++
+   # Backwards compatibility
+   # Define camel case versions of input variables
