@@ -62,6 +62,12 @@ package("abseil")
 
     on_install(function (package)
         local version = package:version()
+        -- GCC bug 111107: i686-w64-mingw32 does not realign the stack for over-aligned locals
+        -- fixed in GCC 16; remove this workaround once the minimum MinGW GCC is 16
+        -- https://gcc.gnu.org/bugzilla/show_bug.cgi?id=111107
+        if package:is_plat("mingw", "msys") and package:is_arch("i386") and version and version:ge("20220623.0") then
+            io.replace("absl/functional/internal/any_invocable.h", "kAlignment = alignof(std::max_align_t),", "kAlignment = alignof(void*),", {plain = true})
+        end
         if version and version:eq("20230802.1") and package:is_plat("mingw") then
             io.replace(path.join("absl", "synchronization", "internal", "pthread_waiter.h"), "#ifndef _WIN32", "#if !defined(_WIN32) && !defined(__MINGW32__)", {plain = true})
             io.replace(path.join("absl", "synchronization", "internal", "win32_waiter.h"), "#if defined(_WIN32) && _WIN32_WINNT >= _WIN32_WINNT_VISTA", "#if defined(_WIN32) && !defined(__MINGW32__) && _WIN32_WINNT >= _WIN32_WINNT_VISTA", {plain = true})

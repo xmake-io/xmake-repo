@@ -22,14 +22,15 @@ package("opencv")
     add_versions("4.2.0",  "9ccb2192d7e8c03c58fee07051364d94ed7599363f3b0dce1c5e6cc11c1bb0ec")
     add_versions("3.4.9",  "b7ea364de7273cfb3b771a0d9c111b8b8dfb42ff2bcd2d84681902fb8f49892a")
 
-    add_patches(">=5.1",        "patches/5.1.0/fix-build.patch",              "ae813a23da8094eb52606e6763d3b086d2bf7580a5352683fdba4f5afa0cb619")
+    add_patches(">=5.1",        "patches/5.1.0/fix-build.patch",              "03e85da58267c4d465e1a980bf19f5e8ff9a902334c138f85c85afb984b9cb04")
     add_patches(">=4.13",       "patches/4.13.0/use-xrepo-flatbuffers.patch", "1fa4d7d0a565d07e73f767f6106dfc5fc521142732be3ed5ec98b181d0b5fad1")
     add_patches(">=4.11",       "patches/4.11.0/fix-webp-link-deps.patch",    "564f1f04c1a3981fd8aa8b6ca97ed9eb7dad5a7c660d938bf877b9989a345912")
     add_patches(">=4.8",        "patches/4.8.0/use-xmake-pkgconfig.patch",    "7668b89d51a3c0bf2cc90e4549eaa27a04321eece806fa912e532fb213dc36be")
     add_patches(">=4.8 <5",     "patches/4.8.0/fix-avif-link-deps.patch",     "8e5a99c7bd3fff9c4b6b5043abb7a52d0113041e7f148894c25ddcec4b09a535")
     add_patches(">=4.8 <4.13",  "patches/4.8.0/use-xrepo-flatbuffers.patch",  "d7584c0c14e6dcd4a32d551dcac839420ec84621e062a73720c36cfd4ec3d16b")
     add_patches(">=4.5.3 <4.8", "patches/4.5.3/use-xmake-pkgconfig.patch",    "99d5a4750334c1835e8b295afb03f47674dda23a14c78f06045ace6f9426207f")
-    add_patches(">=4.2 <=4.14", "patches/4.2.0/fix-gapi-atomic.patch",        "5957cf58a296cf90d542ad02cf65643e363af2bf63c73283e44f7c1a8089a6f4")
+    add_patches(">=4.2",        "patches/4.2.0/use-protoc-executable.patch",   "159c20ca94266fa065aed7b60968f6e6c674b80addc28f97ff2840a98450adff")
+    add_patches(">=4.2 <=4.14", "patches/4.2.0/fix-gapi-includes.patch",      "abf483850ed1caac5cc3dafc1f22cccbf75bbdc1d1dc296d76736c8012788eea")
     add_patches("<5",           "patches/3.4.9/use-xrepo-quirc.patch",        "18e7f0834f527ef5f0d24bbfaa9a3e843e9de5c2cb911735cf130fc28c0fcf5e")
     add_patches("<4.11",        "patches/3.4.9/fix-webp-link-deps.patch",     "7a4dac486f2e7f0484884e22eaa119ccf5d53b481e7768a8a1f0d940036a2fc8")
     add_patches("<4.9",         "patches/3.4.9/use-xrepo-protobuf.patch",     "4c2f12709a2debe139920c33e8bbad404a1b1657e75738bd572d1f2179632c5a")
@@ -71,7 +72,7 @@ package("opencv")
     end
 
     if is_plat("macosx") then
-        add_frameworks("Foundation", "CoreFoundation", "CoreGraphics", "AppKit", "OpenCL", "Accelerate")
+        add_frameworks("Foundation", "CoreFoundation", "CoreGraphics", "CoreText", "AppKit", "OpenCL", "Accelerate")
         add_extsources("brew::opencv")
     elseif is_plat("linux") then
         add_extsources("pacman::opencv", "apt::libopencv-dev")
@@ -154,11 +155,15 @@ package("opencv")
             package:add("deps", "cmake")
             package:add("deps", "pkgconf", {host = true, private = true})
             if package:is_cross() and not package:config("bundled") then
+                local host_configs = {}
+                if is_subhost("windows") then
+                    host_configs.runtimes = package:has_runtime("MT", "MTd", "MD", "MDd") and package:runtimes() or "MD"
+                end
                 if package:version():ge("4.8") then
-                    package:add("deps", "flatbuffers~host", {host = true, private = true})
+                    package:add("deps", "flatbuffers~host", {host = true, private = true, kind = "binary", configs = host_configs})
                 end
                 if package:config("protobuf") then
-                    package:add("deps", "protobuf-cpp~host", {host = true, private = true, configs = {tools = true}})
+                    package:add("deps", "protoc", {host = true, private = true, configs = host_configs})
                 end
             end
         end
@@ -210,7 +215,7 @@ package("opencv")
                 {"openexr",  "openexr"},
                 {"jasper",   "jasper"},
                 {"tbb",      "tbb"},
-                {"protobuf", package:version():ge("4.11") and "protobuf-cpp" or "protobuf-cpp <4.0"},
+                {"protobuf", package:version():ge("4.11") and "protobuf-cpp" or "protobuf-cpp <4.0", {configs = {tools = not package:is_cross()}}},
                 {"quirc",    package:version():lt("5.0") and "quirc"},
             }
             for _, dep in ipairs(deps) do
@@ -259,8 +264,18 @@ package("opencv")
             if package:version():ge("4.8") then
                 os.vrunv("flatc", {"--cpp", "-o", "modules/dnn/misc/tflite", "modules/dnn/src/tflite/schema.fbs"})
             end
+            local zlib = package:dep("zlib")
+            if zlib and not zlib:is_system() then
+                table.insert(configs, "-DZLIB_ROOT=" .. path.unix(zlib:installdir()))
+            end
             table.insert(configs, "-DBUILD_ZLIB=OFF")
             table.insert(configs, "-DBUILD_HARFBUZZ=OFF")
+            if package:version():ge("5.1") then
+                local harfbuzz = package:dep("harfbuzz")
+                if not harfbuzz:is_system() and not harfbuzz:config("shared") then
+                    table.insert(configs, "-DHARFBUZZ_USE_STATIC_LIBS=ON")
+                end
+            end
             for _, feature in ipairs({"jpeg", "png", "tiff", "webp", "openjpeg", "openexr", "jasper", "tbb"}) do
                 if package:config(feature) then
                     table.insert(configs, "-DBUILD_" .. feature:upper() .. "=OFF")
@@ -269,6 +284,10 @@ package("opencv")
             if package:config("protobuf") then
                 table.insert(configs, "-DBUILD_PROTOBUF=OFF")
                 table.insert(configs, "-DPROTOBUF_UPDATE_FILES=ON")
+                if package:is_cross() then
+                    local protoc = package:dep("protoc"):dep("protobuf-cpp"):installdir("bin")
+                    table.insert(configs, "-DProtobuf_PROTOC_EXECUTABLE=" .. path.unix(path.join(protoc, is_host("windows") and "protoc.exe" or "protoc")))
+                end
             end
         end
 
@@ -316,7 +335,7 @@ package("opencv")
             import("lib.detect.find_path")
             local modulesdir = assert(find_path("modules", path.join(resourcedir, "*")), "modules not found!")
             if package:version():ge("5.0") then
-                import("devel.git").apply(path.join(package:scriptdir(), "patches", "4.2.0", "fix-gapi-atomic.patch"), {repodir = modulesdir})
+                import("devel.git").apply(path.join(package:scriptdir(), "patches", "4.2.0", "fix-gapi-includes.patch"), {repodir = modulesdir})
             end
             if package:config("hdf") and package:is_plat("windows", "mingw", "android") then
                 import("devel.git").apply(path.join(package:scriptdir(), "patches", "3.4.9", "fix-hdf5-windows.patch"), {repodir = modulesdir})

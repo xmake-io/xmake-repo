@@ -55,13 +55,6 @@ package("harfbuzz")
         add_frameworks("CoreText", "CoreFoundation", "CoreGraphics")
     end
 
-    if on_check then
-        on_check("android", function (package)
-            local ndk = package:toolchain("ndk"):config("ndkver")
-            assert(ndk and tonumber(ndk) > 22, "package(harfbuzz) require ndk version > 22")
-        end)
-    end
-
     on_load(function (package)
         if package:config("icu") then
             package:add("deps", "icu4c")
@@ -95,6 +88,27 @@ package("harfbuzz")
             -- Disable libstdc++ assertions that otherwise add unresolved symbols
             -- to unoptimized C++ objects.
             opt.cxxflags = {"-U_GLIBCXX_ASSERTIONS", "-D_GLIBCXX_NO_ASSERTIONS"}
+        end
+        if package:is_plat("android") then
+            local ndk = package:toolchain("ndk"):config("ndkver")
+            if ndk and tonumber(ndk) < 27 then
+                -- xmake's Meson cross file doesn't pass the NDK's libc++ sysincludedirs/linkdirs/syslinks before NDK 27
+                opt.cxxflags = opt.cxxflags or {}
+                for _, dir in ipairs(package:build_getenv("sysincludedirs") or {}) do
+                    table.insert(opt.cxxflags, "-isystem")
+                    table.insert(opt.cxxflags, dir)
+                end
+                local ldflags = {}
+                for _, dir in ipairs(table.wrap(package:build_getenv("linkdirs"))) do
+                    table.insert(ldflags, "-L" .. dir)
+                end
+                for _, link in ipairs(table.wrap(package:build_getenv("syslinks"))) do
+                    table.insert(ldflags, "-l" .. link)
+                end
+                if #ldflags > 0 then
+                    opt.ldflags = ldflags
+                end
+            end
         end
 
         local envs = import("package.tools.meson").buildenvs(package, opt)

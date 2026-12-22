@@ -1,5 +1,5 @@
 diff --git a/3rdparty/mlas/CMakeLists.txt b/3rdparty/mlas/CMakeLists.txt
-index 4be3cd3..97d47f3 100644
+index 4be3cd3..13e901f 100644
 --- a/3rdparty/mlas/CMakeLists.txt
 +++ b/3rdparty/mlas/CMakeLists.txt
 @@ -119,6 +119,9 @@ if(MLAS_X86_64 OR MLAS_X86 OR MLAS_ARM64 OR MLAS_LOONGARCH64)
@@ -37,10 +37,57 @@ index 04d05c4..b8a31fb 100644
  
  # unset(libavif_VERSION) # For debugging: uncomment to test fallback version extraction when find_package(libavif) cannot find libavif
 diff --git a/cmake/OpenCVFindHarfBuzz.cmake b/cmake/OpenCVFindHarfBuzz.cmake
-index a632c72..aa33444 100644
+index a632c72..76a445c 100644
 --- a/cmake/OpenCVFindHarfBuzz.cmake
 +++ b/cmake/OpenCVFindHarfBuzz.cmake
-@@ -73,6 +73,9 @@ if(WITH_HARFBUZZ)
+@@ -10,6 +10,25 @@
+ #   WITH_HARFBUZZ=OFF
+ #       Disabled entirely; BUILD_HARFBUZZ has no effect (as with BUILD_PNG etc.).
+ 
++function(_ocv_harfbuzz_static_libraries define out)
++  set(_libs)
++  if(${define}_STATIC_LIBRARIES)
++    foreach(_lib ${${define}_STATIC_LIBRARIES})
++      # pkg-config paths point at host-installed target libraries, do not reroot them
++      find_library(_ocv_hb_${define}_${_lib} NAMES ${_lib}
++                   HINTS ${${define}_STATIC_LIBRARY_DIRS}
++                   NO_DEFAULT_PATH NO_CMAKE_FIND_ROOT_PATH)
++      if(_ocv_hb_${define}_${_lib})
++        list(APPEND _libs "${_ocv_hb_${define}_${_lib}}")
++      else()
++        list(APPEND _libs "${_lib}")
++      endif()
++    endforeach()
++    list(APPEND _libs ${${define}_STATIC_LDFLAGS_OTHER})
++  endif()
++  set(${out} "${_libs}" PARENT_SCOPE)
++endfunction()
++
+ if(WITH_HARFBUZZ)
+   include(CheckCXXSourceCompiles)
+ 
+@@ -31,10 +50,18 @@ if(WITH_HARFBUZZ)
+         # harfbuzz-raster.pc "Requires: harfbuzz", so its resolved flags already
+         # include the core library and include dir.
+         set(_hb_inc  "${HARFBUZZ_RASTER_INCLUDE_DIRS}")
+-        set(_hb_libs "${HARFBUZZ_RASTER_LIBRARIES}")
++        if(HARFBUZZ_USE_STATIC_LIBS AND HARFBUZZ_RASTER_STATIC_LIBRARIES)
++          _ocv_harfbuzz_static_libraries(HARFBUZZ_RASTER _hb_libs)
++        else()
++          set(_hb_libs "${HARFBUZZ_RASTER_LIBRARIES}")
++        endif()
+       else()
+         set(_hb_inc  "${HARFBUZZ_INCLUDE_DIRS}")
+-        set(_hb_libs "${HARFBUZZ_LIBRARIES}")
++        if(HARFBUZZ_USE_STATIC_LIBS AND HARFBUZZ_STATIC_LIBRARIES)
++          _ocv_harfbuzz_static_libraries(HARFBUZZ _hb_libs)
++        else()
++          set(_hb_libs "${HARFBUZZ_LIBRARIES}")
++        endif()
+       endif()
+ 
+       # Verify the header and symbols actually compile and link with the chosen
+@@ -73,6 +100,9 @@ if(WITH_HARFBUZZ)
        if(HARFBUZZ_HAS_RASTER)
          set(HARFBUZZ_INCLUDE_DIR "${_hb_inc}" CACHE INTERNAL "")
          set(HARFBUZZ_LIBRARIES "${_hb_libs}" CACHE INTERNAL "")
