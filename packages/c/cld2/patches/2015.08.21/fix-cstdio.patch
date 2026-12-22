@@ -1,0 +1,10 @@
+--- a/public/compact_lang_det.h
++++ b/public/compact_lang_det.h
+@@ -62,6 +62,7 @@
+ #ifndef I18N_ENCODINGS_CLD2_PUBLIC_COMPACT_LANG_DET_H_
+ #define I18N_ENCODINGS_CLD2_PUBLIC_COMPACT_LANG_DET_H_
+ 
++#include <cstdio>
+ #include <stdint.h>
+ #include <vector>
+ #include "../internal/integral_types.h"   // For uint8 etc.

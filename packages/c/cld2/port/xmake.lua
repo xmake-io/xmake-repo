@@ -30,6 +30,9 @@ target("cld2")
     add_includedirs("internal", "public")
     add_cxxflags("/wd4838", "/wd5208", "/wd4477", {tools = {"cl", "clang_cl"}})
     add_cxflags("-Wno-narrowing", {tools = {"gcc", "clang"}})
+    if is_kind("shared") and is_plat("windows") then
+        add_rules("utils.symbols.export_all", {export_classes = true})
+    end
     add_files(table.unpack(common))
 
     if has_config("full") then
