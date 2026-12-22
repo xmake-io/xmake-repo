@@ -10,8 +10,6 @@ package("cld2")
 
     add_configs("full", {description = "Use full language tables", default = false, type = "boolean"})
 
-    add_includedirs("include", "include/cld2/public")
-
     on_install(function (package)
         os.cp(path.join(package:scriptdir(), "port", "xmake.lua"), "xmake.lua")
         import("package.tools.xmake").install(package, {full = package:config("full")})
