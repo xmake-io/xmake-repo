@@ -6,7 +6,7 @@ package("cld2")
     add_urls("https://github.com/CLD2Owners/cld2.git")
     add_versions("2015.08.21", "b56fa78a2fe44ac2851bae5bf4f4693a0644da7b")
 
-    add_patches("2015.08.21", "patches/2015.08.21/fix-cstdio.patch", "3a56fcfddb4ff73a4cf39572029cd45379ffffa6f4e78fee71875e6b235601c6")
+    add_patches("2015.08.21", "patches/2015.08.21/fix-cstdio.patch", "865619cf17c8706c4df887f041a63f0e4251dd26a713e85187f258eb41beecfc")
 
     add_configs("full", {description = "Use full language tables", default = false, type = "boolean"})
 
