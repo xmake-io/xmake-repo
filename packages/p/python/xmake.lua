@@ -83,7 +83,30 @@ package("python")
         add_versions("3.14.3", "d7fe130d0501ae047ca318fa92aa642603ab6f217901015a1df6ce650d5470cd")
     end
 
+    local function _check_stable_abi(package)
+        local stable_abi = package:config("stable_abi")
+        if not stable_abi or stable_abi == 0 then
+            return
+        end
+        if stable_abi < 0x03020000 then
+            return nil, ("package(python): stable_abi=0x%08X is too old, requires >= 0x03020000"):format(stable_abi)
+        elseif stable_abi >= 0x04000000 then
+            return nil, ("package(python): stable_abi=0x%08X is unsupported, requires Python 3.x"):format(stable_abi)
+        elseif stable_abi % 0x10000 ~= 0 then
+            return nil, ("package(python): stable_abi=0x%08X is invalid, expected a version such as 0x030C0000"):format(stable_abi)
+        end
+        local version = package:version()
+        if version then
+            local current = version:major() * 0x01000000 + version:minor() * 0x00010000
+            if stable_abi > current then
+                return nil, ("package(python): stable_abi=0x%08X requires Python %d.%d or newer"):format(stable_abi, math.floor(stable_abi / 0x01000000), math.floor(stable_abi / 0x10000) % 0x100)
+            end
+        end
+        return stable_abi
+    end
+
     add_configs("headeronly", {description = "Use header only version.", default = false, type = "boolean"})
+    add_configs("stable_abi", {description = "Use the Python stable ABI with the given version.", default = 0, type = "number"})
 
     if not is_plat(os.host()) or not is_arch(os.arch()) then
         set_kind("binary")
@@ -104,18 +127,34 @@ package("python")
         package:addenv("PYTHONPATH", PYTHONPATH)
         package:addenv("PATH", "bin")
         package:addenv("PATH", "Scripts")
+
+        local stable_abi, err = _check_stable_abi(package)
+        if err then
+            raise(err)
+        end
+        if stable_abi then
+            package:add("defines", ("Py_LIMITED_API=0x%08X"):format(stable_abi))
+            if package:is_plat("windows") then
+                package:set("links", "python3")
+            end
+        end
     end)
 
     on_load("@macosx", "@linux", "@bsd", function (package)
         local version = package:version()
+        local stable_abi, err = _check_stable_abi(package)
+        if err then
+            raise(err)
+        end
+        local headeronly = package:config("headeronly") or stable_abi ~= nil
 
         -- set openssl dep
         if version:ge("3.10") then
             -- starting with Python 3.10, Python requires OpenSSL 1.1.1 or newer
             -- see https://peps.python.org/pep-0644/
-            package:add("deps", "openssl >=1.1.1-a", "ca-certificates", {host = true, private = package:config("headeronly")})
+            package:add("deps", "openssl >=1.1.1-a", "ca-certificates", {host = true, private = headeronly})
         else
-            package:add("deps", "openssl", "ca-certificates", {host = true, private = package:config("headeronly")})
+            package:add("deps", "openssl", "ca-certificates", {host = true, private = headeronly})
         end
 
         -- set includedirs
@@ -132,7 +171,14 @@ package("python")
         package:addenv("PATH", "bin")
         package:addenv("PATH", "Scripts")
 
-        if package:config("headeronly") then
+        if stable_abi then
+            package:add("defines", ("Py_LIMITED_API=0x%08X"):format(stable_abi))
+            if package:is_plat("macosx") then
+                package:add("shflags", "-undefined dynamic_lookup", {force = true})
+            end
+        end
+
+        if headeronly then
             package:set("links", "")
         end
     end)
@@ -314,7 +360,17 @@ package("python")
         os.vrun("python -c \"import pip\"")
         os.vrun("python -c \"import setuptools\"")
         os.vrun("python -c \"import wheel\"")
-        if package:kind() ~= "binary" and not package:config("headeronly") then
+        local stable_abi, err = _check_stable_abi(package)
+        if err then
+            raise(err)
+        end
+        if stable_abi then
+            assert(package:check_csnippets({test = ([[
+                #if !defined(Py_LIMITED_API) || Py_LIMITED_API != 0x%08X
+                #error "Py_LIMITED_API does not match the requested stable ABI"
+                #endif
+            ]]):format(stable_abi)}, {includes = "Python.h"}))
+        elseif package:kind() ~= "binary" and not package:config("headeronly") then
             assert(package:has_cfuncs("PyModule_New", {includes = "Python.h"}))
         end
     end)

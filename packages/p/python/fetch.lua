@@ -3,6 +3,17 @@ import("lib.detect.find_library")
 import("lib.detect.find_program")
 import("lib.detect.find_programver")
 
+local function _get_stable_abi(package)
+    local stable_abi = package:config("stable_abi")
+    if not stable_abi or stable_abi == 0 then
+        return
+    end
+    if stable_abi < 0x03020000 or stable_abi >= 0x04000000 or stable_abi % 0x10000 ~= 0 then
+        return nil, true
+    end
+    return stable_abi
+end
+
 function _find_binary(package, opt)
     local result = package:find_tool("python3", opt)
     if not result then
@@ -47,13 +58,22 @@ function _find_library(package, opt)
         return false
     end
 
+    local stable_abi, invalid = _get_stable_abi(package)
+    if invalid then
+        return false
+    end
+
     -- find library and header
     local exepath = path.directory(program)
     local link = nil
     local libpath = nil
     local includepath = nil
     if package:is_plat("windows") then
-        link = format("python" .. table.concat(table.slice(version:split("%."), 1, 2), ""))
+        if stable_abi then
+            link = "python3"
+        else
+            link = format("python" .. table.concat(table.slice(version:split("%."), 1, 2), ""))
+        end
         local out = try { function () return os.iorunv(program, { "-c", "import sys; print(sys.base_prefix, end='')" }) end }
         libpath = find_library(link, { exepath, out }, { suffixes = { "libs" } })
         linkdirs = {}
@@ -74,7 +94,16 @@ function _find_library(package, opt)
         includedirs = includepath
     }
 
-    if package:config("headeronly") then
+    if stable_abi then
+        local ver = version:split("%.")
+        local major, minor = tonumber(ver[1]), tonumber(ver[2])
+        if not major or not minor or major * 0x01000000 + minor * 0x00010000 < stable_abi then
+            return
+        end
+        result.defines = ("Py_LIMITED_API=0x%08X"):format(stable_abi)
+    end
+
+    if package:config("headeronly") or (stable_abi and not package:is_plat("windows")) then
         return result
     end
     if libpath then
