@@ -21,17 +21,37 @@ package("nanobind")
     add_versions("v2.6.1", "519c6dd56581ad6db9aab814105c2666a0491096487cb384dd20216f80d1a291")
     add_versions("v2.2.0", "bfbfc7e5759f1669e4ddb48752b1ddc5647d1430e94614d6f8626df1d508e65a")
 
+    add_configs("stable_abi", {description = "Use the Python stable ABI with the given version.", default = 0, type = "number"})
+
     add_deps("cmake", "robin-map")
 
     on_load(function (package)
         local version = package:version()
+        local python_version
         if not version or version:major() >= 3 then
-            package:add("deps", "python >=3.10")
+            python_version = ">=3.10"
         elseif version:ge("2.10.0") then
-            package:add("deps", "python >=3.9")
+            python_version = ">=3.9"
         else
-            package:add("deps", "python >=3.8")
+            python_version = ">=3.8"
         end
+
+        local stable_abi = package:config("stable_abi")
+        local dep_opts
+        if stable_abi and stable_abi ~= 0 then
+            if stable_abi < 0x030C0000 then
+                raise("stable_abi=0x%08X is too old, requires >= 0x030C0000", stable_abi)
+            elseif stable_abi >= 0x04000000 then
+                raise("stable_abi=0x%08X is unsupported, requires Python 3.x", stable_abi)
+            elseif stable_abi % 0x10000 ~= 0 then
+                raise("stable_abi=0x%08X is invalid, expected a version such as 0x030C0000", stable_abi)
+            end
+            local python_minor = math.floor(stable_abi / 0x10000) % 0x100
+            python_version = (">=3.%d"):format(python_minor)
+            package:add("defines", ("Py_LIMITED_API=0x%08X"):format(stable_abi))
+            dep_opts = {configs = {stable_abi = stable_abi}}
+        end
+        package:add("deps", "python " .. python_version, dep_opts)
     end)
 
     on_install("windows|x64", "linux", "macosx", "bsd", function (package)
