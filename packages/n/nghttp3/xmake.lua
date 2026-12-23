@@ -27,7 +27,7 @@ package("nghttp3")
     add_patches(">=1.4.0<1.11.0", "patches/1.4.0/vendor.patch", "a6d611938c797d721a0345c5c772a1405ae0d6587ae46e16c1b73c89090a5c08")
     add_patches("1.3.0", "patches/1.3.0/vendor.patch", "51ab785328270b8df854283a8c20403c09813b0586eb84702a9c20241ff14980")
 
-    add_deps("cmake")
+    add_deps("cmake >=3.21")
 
     on_load(function (package)
         if package:version() and package:version():ge("1.7.0") then
@@ -59,6 +59,9 @@ package("nghttp3")
         table.insert(configs, "-DENABLE_STATIC_LIB=" .. (package:config("shared") and "OFF" or "ON"))
         if package:is_plat("windows") then
             table.insert(configs, "-DENABLE_STATIC_CRT=" .. (package:has_runtime("MT") and "ON" or "OFF"))
+        elseif package:is_plat("android") then
+            -- Preserve sfparse flags when the NDK toolchain initializes the CMake cache.
+            table.insert(configs, "-DCMAKE_POLICY_DEFAULT_CMP0126=NEW")
         end
         import("package.tools.cmake").install(package, configs, {packagedeps = "sfparse"})
     end)
