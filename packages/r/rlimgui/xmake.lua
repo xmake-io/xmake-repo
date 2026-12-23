@@ -5,7 +5,7 @@ package("rlimgui")
 
     add_urls("https://github.com/raylib-extras/rlImGui.git")
     add_versions("2025.11.27", "dc7f97679a024eee8f5f009e77cc311748200415")
-    add_versions("Raylib_6_0", "3bc5731c4216bb8caa67fbea24aa85ce80d57ccb")
+    add_versions("2026.5.1", "3bc5731c4216bb8caa67fbea24aa85ce80d57ccb")
 
     if is_plat("windows") then
         add_configs("shared", {description = "Build shared library.", default = false, type = "boolean", readonly = true})
