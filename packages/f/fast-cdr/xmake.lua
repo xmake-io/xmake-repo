@@ -6,6 +6,7 @@ package("fast-cdr")
     add_urls("https://github.com/eProsima/Fast-CDR/archive/refs/tags/$(version).tar.gz",
              "https://github.com/eProsima/Fast-CDR.git")
 
+    add_versions("v2.5.0", "6a249c1d3aad7ecb098edd118d0f592b1f904363655a4a7ffafd933dd082317c")
     add_versions("v2.4.0", "79d8466107dd6b7d1defe961c4aa31735038937cf9dd1175cf6b0da0df2209ab")
     add_versions("v2.3.6", "906b6ca9c6b56ea87ae14a389e30769ee8093be491be748a475550d029749a1c")
     add_versions("v2.3.5", "e0af6cde06c4a43d90fa905c6d15721435520a26f0ba168ed13dfda45d164001")
