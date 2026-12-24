@@ -23,6 +23,7 @@ package("glslang")
     add_versions("1.3.290+0", "fa9c3deb49e035a8abcabe366f26aac010f6cbfb")
     add_versions("1.4.309+0", "7200bc12a8979d13b22cd52de80ffb7d41939615")
     add_versions("1.4.335+0", "b5782e52ee2f7b3e40bb9c80d15b47016e008bc9")
+    add_versions("1.4.363+0", "e1b562a8bed273a02f30b59b66a5d499793cede5")
 
     add_patches("1.3.246+1", "https://github.com/KhronosGroup/glslang/commit/1e4955adbcd9b3f5eaf2129e918ca057baed6520.patch", "47893def550f1684304ef7c49da38f0a8fe35c190a3452d3bf58370b3ee7165d")
 
