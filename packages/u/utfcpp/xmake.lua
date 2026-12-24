@@ -6,6 +6,7 @@ package("utfcpp")
 
     add_urls("https://github.com/nemtrif/utfcpp/archive/refs/tags/$(version).tar.gz",
              "https://github.com/nemtrif/utfcpp.git")
+    add_versions("v5.0.1", "e9f2bf7fa5f6a0729cbdb9084658951a05016962c223924b956b1f0f1f607942")
     add_versions("v5.0.0", "42c36e1ef1307b1186996e4644f9999970e26325670b99019f3408bf0d3c952a")
     add_versions("v4.2.1", "6d6a5493a111884cc085ee31babfe6d9960c8fb08fc80a64852eaeea8323dbc1")
     add_versions("v4.1.1", "1ca68016f0abc24172998e39ce0d8f8e2b7a26f7579a0ff85d4e1b9a7aea56f8")
