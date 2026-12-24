@@ -21,9 +21,21 @@ package("nanobind")
     add_versions("v2.6.1", "519c6dd56581ad6db9aab814105c2666a0491096487cb384dd20216f80d1a291")
     add_versions("v2.2.0", "bfbfc7e5759f1669e4ddb48752b1ddc5647d1430e94614d6f8626df1d508e65a")
 
-    add_configs("stable_abi", {description = "Use the Python stable ABI with the given version.", default = 0, type = "number"})
+    add_configs("stable_abi", {description = "Use the Python stable ABI (0 disables it, or 0x030C0000 for Python 3.12).", default = 0, type = "number"})
 
     add_deps("cmake", "robin-map")
+
+    local function _check_python_stable_abi(package)
+        local stable_abi = package:config("stable_abi")
+        if not stable_abi or stable_abi == 0 then
+            return
+        end
+        local pydep = package:dep("python")
+        if not pydep or pydep:config("stable_abi") ~= stable_abi then
+            return nil, ("package(nanobind): python dependency must support and enable stable_abi=0x%08X (requires python package with the stable_abi option)"):format(stable_abi)
+        end
+        return true
+    end
 
     on_load(function (package)
         local version = package:version()
@@ -39,15 +51,17 @@ package("nanobind")
         local stable_abi = package:config("stable_abi")
         local dep_opts
         if stable_abi and stable_abi ~= 0 then
+            if type(stable_abi) ~= "number" or stable_abi % 1 ~= 0 then
+                raise("stable_abi=%s must be an integer version number such as 0x030C0000", tostring(stable_abi))
+            end
+            -- Upstream linked-mode nanobind builds its backend with Py_LIMITED_API=0x030C0000
+            -- and only supports custom STABLE_ABI_VERSION in split mode (BACKEND_MODULE).
             if stable_abi < 0x030C0000 then
                 raise("stable_abi=0x%08X is too old, requires >= 0x030C0000", stable_abi)
-            elseif stable_abi >= 0x04000000 then
-                raise("stable_abi=0x%08X is unsupported, requires Python 3.x", stable_abi)
-            elseif stable_abi % 0x10000 ~= 0 then
-                raise("stable_abi=0x%08X is invalid, expected a version such as 0x030C0000", stable_abi)
+            elseif stable_abi ~= 0x030C0000 then
+                raise("stable_abi=0x%08X is unsupported by nanobind's linked backend, expected 0x030C0000", stable_abi)
             end
-            local python_minor = math.floor(stable_abi / 0x10000) % 0x100
-            python_version = (">=3.%d"):format(python_minor)
+            python_version = ">=3.12"
             package:add("defines", ("Py_LIMITED_API=0x%08X"):format(stable_abi))
             dep_opts = {configs = {stable_abi = stable_abi}}
         end
@@ -55,6 +69,10 @@ package("nanobind")
     end)
 
     on_install("windows|x64", "linux", "macosx", "bsd", function (package)
+        local ok, err = _check_python_stable_abi(package)
+        if err then
+            raise(err)
+        end
         local builddir = path.join(os.curdir(), "build")
 
         local configs = {
@@ -66,8 +84,16 @@ package("nanobind")
         table.insert(configs, "-DCMAKE_BUILD_TYPE=" .. (package:is_debug() and "Debug" or "Release"))
         import("package.tools.cmake").install(package, configs)
 
+        local xmake_tool = import("package.tools.xmake")
+        local buildenvs = xmake_tool.buildenvs(package)
+        local pydep = package:dep("python")
+        local python_requireinfo = pydep and pydep:requireinfo() or {}
+        if python_requireinfo.system ~= nil then
+            buildenvs.NB_PYTHON_SYSTEM = tostring(python_requireinfo.system)
+        end
+
         os.cp(path.join(package:scriptdir(), "port", "xmake.lua"), path.join(builddir, "xmake.lua"))
-        import("package.tools.xmake").install(package, {"--project=" .. builddir})
+        xmake_tool.install(package, {"--project=" .. builddir}, {envs = buildenvs})
 
         if package:config("shared") then
             package:add("defines", "NB_SHARED")
@@ -87,7 +113,11 @@ package("nanobind")
     end)
 
     on_test(function (package)
-        assert(package:check_cxxsnippets({test = [[
+        local ok, err = _check_python_stable_abi(package)
+        if err then
+            raise(err)
+        end
+        local test = [[
             #include <nanobind/nanobind.h>
 
             namespace nb = nanobind;
@@ -100,5 +130,14 @@ package("nanobind")
                     "This function adds two numbers and increments if only one is provided.");
             }
             void test() {}
-        ]]}, {configs = {languages = "c++17"}, includes = "nanobind/nanobind.h"}))
+        ]]
+        local stable_abi = package:config("stable_abi")
+        if stable_abi and stable_abi ~= 0 then
+            test = ([[
+                #if !defined(Py_LIMITED_API) || Py_LIMITED_API != 0x%08X
+                #error "Py_LIMITED_API does not match the requested stable ABI"
+                #endif
+            ]]):format(stable_abi) .. test
+        end
+        assert(package:check_cxxsnippets({test = test}, {configs = {languages = "c++17"}, includes = "nanobind/nanobind.h"}))
     end)
