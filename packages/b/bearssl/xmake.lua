@@ -12,7 +12,6 @@ package("bearssl")
 
         target("bearssl")
             set_kind("$(kind)")
-            set_languages("c99")
             add_files("src/**.c")
             add_includedirs("src", "inc")
             add_headerfiles("inc/(bearssl*.h)")
