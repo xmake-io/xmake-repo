@@ -8,7 +8,7 @@ local function _get_stable_abi(package)
     if not stable_abi or stable_abi == 0 then
         return
     end
-    if stable_abi < 0x03020000 or stable_abi >= 0x04000000 or stable_abi % 0x10000 ~= 0 then
+    if type(stable_abi) ~= "number" or stable_abi % 1 ~= 0 or stable_abi < 0x03020000 or stable_abi >= 0x04000000 or stable_abi % 0x10000 ~= 0 then
         return nil, true
     end
     return stable_abi
@@ -62,6 +62,20 @@ function _find_library(package, opt)
     if invalid then
         return false
     end
+    if stable_abi then
+        local ver = version:split("%.")
+        local major, minor = tonumber(ver[1]), tonumber(ver[2])
+        if not major or not minor or major * 0x01000000 + minor * 0x00010000 < stable_abi then
+            local requireinfo = package:requireinfo() or {}
+            if requireinfo.system == true then
+                raise("package(python): stable_abi=0x%08X requires Python %d.%d or newer, but system Python is %s",
+                    stable_abi, math.floor(stable_abi / 0x01000000), math.floor(stable_abi / 0x10000) % 0x100, version)
+            end
+            -- Return false (not nil) to skip generic system finders that ignore stable_abi,
+            -- while still allowing the outer package manager to build a suitable python.
+            return false
+        end
+    end
 
     -- find library and header
     local exepath = path.directory(program)
@@ -75,18 +89,26 @@ function _find_library(package, opt)
             link = format("python" .. table.concat(table.slice(version:split("%."), 1, 2), ""))
         end
         local out = try { function () return os.iorunv(program, { "-c", "import sys; print(sys.base_prefix, end='')" }) end }
-        libpath = find_library(link, { exepath, out }, { suffixes = { "libs" } })
+        libpath = find_library(link, { exepath, out }, { suffixes = { "libs" }, plat = package:plat() })
         linkdirs = {}
         includepath = find_path("Python.h", { exepath, out }, { suffixes = { "include" } })
     else
         local pyver = table.concat(table.slice(version:split("%."), 1, 2), ".")
-        link = format("python" .. pyver)
+        if stable_abi and package:is_plat("mingw", "msys", "cygwin") then
+            link = "python3"
+        else
+            link = format("python" .. pyver)
+        end
         local out = try { function () return os.iorunv(program, { "-c", "import sys; print(sys.base_prefix, end='')" }) end }
-        libpath = find_library(link, { path.directory(exepath), out }, { suffixes = { "lib", "lib64", "lib/x86_64-linux-gnu" } })
+        local suffixes = stable_abi and { "lib", "lib64", "libs", "lib/x86_64-linux-gnu" } or { "lib", "lib64", "lib/x86_64-linux-gnu" }
+        libpath = find_library(link, { path.directory(exepath), out }, { suffixes = suffixes, plat = package:plat() })
         includepath = find_path("Python.h", { path.directory(exepath), out }, { suffixes = { "include/python" .. pyver } })
     end
 
     if not includepath then
+        if stable_abi then
+            return false
+        end
         return
     end
     local result = {
@@ -95,15 +117,26 @@ function _find_library(package, opt)
     }
 
     if stable_abi then
-        local ver = version:split("%.")
-        local major, minor = tonumber(ver[1]), tonumber(ver[2])
-        if not major or not minor or major * 0x01000000 + minor * 0x00010000 < stable_abi then
-            return
-        end
         result.defines = ("Py_LIMITED_API=0x%08X"):format(stable_abi)
+        if package:is_plat("macosx") then
+            result.shflags = "-undefined dynamic_lookup"
+        end
+        if package:is_plat("windows", "mingw", "msys", "cygwin") then
+            if libpath then
+                result.links = libpath.link
+                result.linkdirs = libpath.linkdir
+                return result
+            end
+            local requireinfo = package:requireinfo() or {}
+            if requireinfo.system == true then
+                raise("package(python): python3 import library is not found for system Python %s", version)
+            end
+            return false
+        end
+        return result
     end
 
-    if package:config("headeronly") or (stable_abi and not package:is_plat("windows")) then
+    if package:config("headeronly") then
         return result
     end
     if libpath then
