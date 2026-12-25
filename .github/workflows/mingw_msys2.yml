@@ -12,6 +12,8 @@ jobs:
         include:
           - { msystem: MINGW64, kind: static, arch: x86_64, prefix: /mingw64 }
           - { msystem: MINGW64, kind: shared, arch: x86_64, prefix: /mingw64 }
+          - { msystem: UCRT64,  kind: static, arch: x86_64, prefix: /ucrt64 }
+          - { msystem: UCRT64,  kind: shared, arch: x86_64, prefix: /ucrt64 }
           - { msystem: MINGW32, kind: static, arch: i686,   prefix: /mingw32 }
           - { msystem: MINGW32, kind: shared, arch: i686,   prefix: /mingw32 }
     concurrency:
@@ -33,9 +35,9 @@ jobs:
           set -euo pipefail
           pacman -S --noconfirm --needed \
             git base-devel unzip p7zip \
-            mingw-w64-${{ matrix.arch }}-toolchain
-          if [ "${{ matrix.arch }}" == "x86_64" ]; then
-            pacman -S --noconfirm --needed mingw-w64-x86_64-gcc-fortran
+            ${MINGW_PACKAGE_PREFIX}-toolchain
+          if [ "${{ matrix.msystem }}" == "UCRT64" ]; then
+            pacman -S --noconfirm --needed ${MINGW_PACKAGE_PREFIX}-gcc-fortran
           fi
 
       # Downgrade i686 GCC packages to 15.2.0-14, the last revision for which
@@ -61,7 +63,9 @@ jobs:
         shell: msys2 {0}
         run: |
           gcc --version
-          gfortran --version
+          if [ "${{ matrix.msystem }}" != "MINGW64" ]; then
+            gfortran --version
+          fi
           git clone https://github.com/xmake-io/xmake.git --recurse-submodules -b master
           cd xmake
           ./configure
