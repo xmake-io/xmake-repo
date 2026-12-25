@@ -8,6 +8,16 @@ package("ssplitcpp")
 
     add_deps("pcre2")
 
+    if on_check then
+        on_check("android", function (package)
+            if package:is_arch("armeabi-v7a") then
+                local ndk = package:toolchain("ndk")
+                local ndkver = ndk:config("ndkver")
+                assert(ndkver and tonumber(ndkver) > 22, "package(ssplitcpp/armeabi-v7a): need ndk version > 22 (due to pcre2 dependency)")
+            end
+        end)
+    end
+
     on_install(function (package)
         os.mv("src/ssplit/typedefs.h", "src/ssplit/ssplit_typedefs.h")
         io.replace("src/ssplit/ssplit.h", '#include "typedefs.h"', '#include "ssplit_typedefs.h"', {plain = true})
