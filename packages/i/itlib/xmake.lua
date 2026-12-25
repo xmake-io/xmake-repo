@@ -7,6 +7,7 @@ package("itlib")
     add_urls("https://github.com/iboB/itlib/archive/refs/tags/$(version).tar.gz",
              "https://github.com/iboB/itlib.git")
 
+    add_versions("v1.12.3", "339cf15c47113bce2ebcdf57ed83d6e810dec69847f4c859ff078d6529a080cb")
     add_versions("v1.12.2", "3c29ae38f3d437f4eb0cd2660012edd5d0ebcca36ed5e96a3b4af9237bc68a0d")
     add_versions("v1.12.1", "0725ec72189fc17bb2eff0080f3987b01f0dbeb5e2faf0d8c5819600ed6ce587")
     add_versions("v1.12.0", "596accb0381919c5710201d72e92afe92fff00df4c7500dd63596520ea0a4b27")
