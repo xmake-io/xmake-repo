@@ -5,6 +5,9 @@ package("pace")
 
     add_urls("https://github.com/TabNahida/PACE/archive/refs/tags/v$(version).tar.gz",
              "https://github.com/TabNahida/PACE.git")
+    add_versions("1.3.3", "1728ec18ebe232e26c8fcb35ed6f80149dc0c88477555bcd3cdd847df6f76ef5")
+    add_versions("1.3.2", "539b424a531dc518dd4e1586ea92e696a9f0b741e309bf80215c1d6b098e4f5a")
+    add_versions("1.3.1", "60a009e93f842707dc9d1834d528fb8fea7e238b54ec3f24176d6667aa59696a")
     add_versions("1.3.0", "8690ab445d206eb8ac7a857412cdfe1345d05a95c3ae7eebb5303bbeb6f05e21")
     add_versions("1.2.3", "83e801414fb58451d5af3d64307bb7368057cdb9ed003b23d9924715a4b6ef98")
     add_versions("1.2.2", "1da36ad66257f12a5364a6cde17ef433f0b60f3143c984b0810b1e0d0a6d2645")
@@ -24,6 +27,7 @@ package("pace")
     add_configs("shared", {description = "Build shared libraries.", default = false, type = "boolean", readonly = true})
     add_configs("cxxstandard", {description = "C++ standard to build PACE with.", default = "cxx20", values = {"cxx20", "cxx23", "cxxlatest"}})
     add_configs("http_client", {description = "Enable the unified client for the enabled HTTP protocols (PACE >= 1.0.0).", default = true, type = "boolean"})
+    add_configs("http_regex", {description = "Enable RE2 routes and inline path constraints (PACE >= 1.3.3).", default = false, type = "boolean"})
     add_configs("http1", {description = "Enable HTTP/1.0 and HTTP/1.1.", default = true, type = "boolean"})
     add_configs("websocket", {description = "Enable WebSocket.", default = true, type = "boolean"})
     add_configs("tls", {description = "Enable TLS/HTTPS.", default = false, type = "boolean"})
@@ -45,6 +49,13 @@ package("pace")
     add_configs("profiling", {description = "Enable intrusive per-thread stage timings.", default = false, type = "boolean"})
 
     on_load(function (package)
+        if package:config("http_regex") then
+            if package:version() and package:version():lt("1.3.3") then
+                raise("package(pace): http_regex requires PACE >= 1.3.3")
+            end
+            package:add("deps", "re2 2026.12.08", {system = false})
+            package:add("defines", "PACE_HAS_HTTP_REGEX")
+        end
         local webrtc = package:config("webrtc")
         local p2p = package:config("p2p") or webrtc
         if p2p and package:version() and package:version():lt("1.3.0") then
@@ -322,6 +333,7 @@ package("pace")
                 io.replace("xmake/packages.lua", "{configs = openssl_configs}", "{}", {plain = true})
             end
         end
+        if package:config("http_regex") then configs.http_regex = true end
         if package:config("p2p") then configs.p2p = true end
         if package:config("webrtc") then configs.webrtc = true end
         import("package.tools.xmake").install(package, configs)
@@ -352,6 +364,11 @@ package("pace")
             #ifdef PACE_HAS_HTTP1
                 pace::http::app app;
                 app.get("/", [] { return pace::http::text("ok"); });
+            #endif
+            #ifdef PACE_HAS_HTTP_REGEX
+                pace::http::router routes;
+                routes.get("/users/{id:[0-9]+}", [] { return pace::http::response{}; });
+                routes.get_regex("/files/(.*)", [] { return pace::http::response{}; });
             #endif
             #ifdef PACE_HAS_P2P
                 (void)pace::p2p::make_credentials();
