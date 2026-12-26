@@ -34,10 +34,8 @@ end
 function apply_stable_abi(package, stable_abi)
     package:add("defines", ("Py_LIMITED_API=0x%08X"):format(stable_abi))
     if package:is_plat("windows", "mingw", "msys", "cygwin") then
-        -- PE/COFF targets link the stable ABI import library.
         package:set("links", "python3")
     else
-        -- Extension modules on ELF/Mach-O resolve Python symbols from the interpreter at load time.
         package:set("links", "")
         if package:is_plat("macosx") then
             package:add("shflags", "-undefined dynamic_lookup", {force = true})
@@ -99,8 +97,6 @@ function _find_library(package, opt)
         if not major or not minor or major * 0x01000000 + minor * 0x00010000 < stable_abi then
             wprint("package(python): system Python %s is older than stable_abi=0x%08X (requires Python %d.%d or newer), skipping it",
                 version, stable_abi, math.floor(stable_abi / 0x01000000), math.floor(stable_abi / 0x10000) % 0x100)
-            -- Return false (not nil) to skip generic system finders that ignore stable_abi,
-            -- while still allowing the outer package manager to build a suitable python.
             return false
         end
     end
