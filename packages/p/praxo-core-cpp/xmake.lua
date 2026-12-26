@@ -4,6 +4,7 @@ package("praxo-core-cpp")
     set_license("MIT")
 
     add_urls("https://github.com/axisvela/praxo-core/archive/refs/tags/cpp/v$(version).tar.gz")
+    add_versions("0.24.0", "a025c37bf17604ee6254a760c8cc6736f74eaf989686bc2fee608442ebeba530")
     add_versions("0.17.0", "069538124ff30420b39258e57af8fd22055f6a55322ebe977977c76a04c65072")
     add_versions("0.16.0", "a1163df3cfa4c9ef08a2fc2e85d7252bf2846212a4774db2d3e45d3be61ede3d")
     add_versions("0.14.0", "f12073a42501da72926bd5859f98e857a317f5a0b94e95865fb6a64263841fcc")
