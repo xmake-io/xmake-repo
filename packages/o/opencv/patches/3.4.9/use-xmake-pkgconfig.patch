@@ -1,0 +1,30 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 019f918..20a2375 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -651,6 +651,12 @@ if(UNIX)
+   endif()
+ endif()
+ 
++if(WIN32 AND NOT PkgConfig_FOUND AND NOT OPENCV_DISABLE_PKG_CONFIG
++    AND (NOT CMAKE_CROSSCOMPILING OR DEFINED ENV{PKG_CONFIG_LIBDIR} OR DEFINED ENV{PKG_CONFIG_SYSROOT_DIR}))
++  # xmake: allow pkg-config on Windows to use package-manager provided libraries
++  find_package(PkgConfig QUIET)
++endif()
++
+ include(cmake/OpenCVPCHSupport.cmake)
+ include(cmake/OpenCVModule.cmake)
+ 
+diff --git a/cmake/OpenCVUtils.cmake b/cmake/OpenCVUtils.cmake
+index 86d4f04..c5a7ea7 100644
+--- a/cmake/OpenCVUtils.cmake
++++ b/cmake/OpenCVUtils.cmake
+@@ -831,6 +831,8 @@ macro(ocv_check_modules define)
+           list(APPEND _libs_paths ${CMAKE_MATCH_1})
+         elseif(IS_ABSOLUTE "${flag}")
+           list(APPEND _libs "${flag}")
++        elseif(flag MATCHES "\\.lib$")
++          list(APPEND _libs "${flag}")
+         elseif(flag MATCHES "^-l(.*)")
+           set(_lib "${CMAKE_MATCH_1}")
+           if(_libs_paths)
