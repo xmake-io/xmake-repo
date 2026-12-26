@@ -190,7 +190,11 @@ package("wxwidgets")
               path.join(package:installdir("include", subdir, "wx")))
         local lib_suffix = version:major() .. "." .. version:minor()
         if package:is_plat("linux") then
-            package:add("links", "wx_gtk3u_xrc-" .. lib_suffix, "wx_gtk3u_html-" .. lib_suffix, "wx_gtk3u_qa-" .. lib_suffix, "wx_gtk3u_core-" .. lib_suffix, "wx_baseu_xml-" .. lib_suffix, "wx_baseu_net-" .. lib_suffix, "wx_baseu-" .. lib_suffix)
+            package:add("links", "wx_gtk3u_gl-" .. lib_suffix, "wx_gtk3u_stc-" .. lib_suffix,
+                        "wx_gtk3u_xrc-" .. lib_suffix, "wx_gtk3u_html-" .. lib_suffix,
+                        "wx_gtk3u_qa-" .. lib_suffix, "wx_gtk3u_core-" .. lib_suffix,
+                        "wx_baseu_xml-" .. lib_suffix, "wx_baseu_net-" .. lib_suffix,
+                        "wx_baseu-" .. lib_suffix)
         end
     end)
 
