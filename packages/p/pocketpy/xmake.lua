@@ -6,6 +6,7 @@ package("pocketpy")
 
     add_urls("https://github.com/pocketpy/pocketpy/releases/download/$(version)/pocketpy.h")
 
+    add_versions("v2.2.1", "4a761b5891bcdb88a4caba735e05a830ea7db1579e5facd398c155796a0e80a4")
     add_versions("v2.2.0", "43864cfa090d65b80915467900430dfae52c769f13d6edb137d0227d1fbe03ad")
     add_versions("v2.1.8", "b27e264e6dd3a7597f75452ee7980879cfcae88b0782d0b4ce0ad9315781f7b1")
     add_versions("v2.1.6", "c0386447b589f2234552caeb7ebd1bf0176f7184606c64f49f0003dd080451a2")
