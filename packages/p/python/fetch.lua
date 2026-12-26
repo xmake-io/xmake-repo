@@ -97,6 +97,8 @@ function _find_library(package, opt)
         local ver = version:split("%.")
         local major, minor = tonumber(ver[1]), tonumber(ver[2])
         if not major or not minor or major * 0x01000000 + minor * 0x00010000 < stable_abi then
+            wprint("package(python): system Python %s is older than stable_abi=0x%08X (requires Python %d.%d or newer), skipping it",
+                version, stable_abi, math.floor(stable_abi / 0x01000000), math.floor(stable_abi / 0x10000) % 0x100)
             -- Return false (not nil) to skip generic system finders that ignore stable_abi,
             -- while still allowing the outer package manager to build a suitable python.
             return false
