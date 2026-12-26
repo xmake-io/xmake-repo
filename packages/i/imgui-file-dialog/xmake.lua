@@ -37,7 +37,7 @@ package("imgui-file-dialog")
             add_rules("mode.debug", "mode.release")
             target("imgui-file-dialog")
                 set_kind("$(kind)")
-                set_languages("c++11")
+                set_languages("c++17")
                 add_files("ImGuiFileDialog.cpp")
                 add_headerfiles("ImGuiFileDialog.h", "ImGuiFileDialogConfig.h")
                 add_packages("imgui")
@@ -54,5 +54,5 @@ package("imgui-file-dialog")
             void test() {
                 ImGuiFileDialog::Instance()->Close();
             }
-        ]]}, {configs = {languages = "c++11"}}))
+        ]]}, {configs = {languages = "c++17"}}))
     end)
