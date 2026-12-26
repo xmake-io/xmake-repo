@@ -1,0 +1,35 @@
+--- a/Misc/common.h
++++ b/Misc/common.h
+@@ -97,8 +97,29 @@
+ /* Endianess __sparc for SUN */
+ #if defined(__powerpc__) || defined(__sparc)
+-#undef BIG_ENDIAN
+-#undef LITTLE_ENDIAN
+-#define BIG_ENDIAN
++# if defined(__BYTE_ORDER__) && defined(__ORDER_LITTLE_ENDIAN__) && (__BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__)
++#  undef BIG_ENDIAN
++#  undef LITTLE_ENDIAN
++#  define LITTLE_ENDIAN
++# else
++#  undef BIG_ENDIAN
++#  undef LITTLE_ENDIAN
++#  define BIG_ENDIAN
++# endif
+ #endif
+ 
++/* Modern architectures fallback */
++#if defined(LITTLE_ENDIAN) && defined(BIG_ENDIAN)
++# undef LITTLE_ENDIAN
++# undef BIG_ENDIAN
++#endif
++#if !defined(LITTLE_ENDIAN) && !defined(BIG_ENDIAN)
++# if defined(__BYTE_ORDER__) && defined(__ORDER_BIG_ENDIAN__) && (__BYTE_ORDER__ == __ORDER_BIG_ENDIAN__)
++#  define BIG_ENDIAN
++# elif defined(__BYTE_ORDER__) && defined(__ORDER_LITTLE_ENDIAN__) && (__BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__)
++#  define LITTLE_ENDIAN
++# else
++#  define LITTLE_ENDIAN
++# endif
++#endif
++
+ #if defined(LITTLE_ENDIAN) && defined(BIG_ENDIAN)
