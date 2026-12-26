@@ -27,7 +27,7 @@ package("glfw")
     add_deps("cmake")
     add_deps("opengl", {optional = true})
     if is_plat("macosx") then
-        add_frameworks("Cocoa", "IOKit")
+        add_frameworks("Cocoa", "IOKit", "QuartzCore")
     elseif is_plat("windows") then
         add_syslinks("user32", "shell32", "gdi32")
     elseif is_plat("mingw", "msys") then
