@@ -84,6 +84,7 @@ package("python")
     end
 
     add_configs("headeronly", {description = "Use header only version.", default = false, type = "boolean"})
+    add_configs("stable_abi", {description = "Use the Python stable ABI with the given version (e.g. 0x030C0000).", default = 0, type = "number"})
 
     if not is_plat(os.host()) or not is_arch(os.arch()) then
         set_kind("binary")
@@ -104,18 +105,33 @@ package("python")
         package:addenv("PYTHONPATH", PYTHONPATH)
         package:addenv("PATH", "bin")
         package:addenv("PATH", "Scripts")
+
+        local fetch = import("fetch", {rootdir = package:scriptdir()})
+        local stable_abi, err = fetch.get_stable_abi(package)
+        if err then
+            raise(err)
+        end
+        if stable_abi and not package:is_binary() then
+            fetch.apply_stable_abi(package, stable_abi)
+        end
     end)
 
     on_load("@macosx", "@linux", "@bsd", function (package)
         local version = package:version()
+        local fetch = import("fetch", {rootdir = package:scriptdir()})
+        local stable_abi, err = fetch.get_stable_abi(package)
+        if err then
+            raise(err)
+        end
+        local headeronly = package:config("headeronly") or (stable_abi ~= nil and not package:is_binary())
 
         -- set openssl dep
         if version:ge("3.10") then
             -- starting with Python 3.10, Python requires OpenSSL 1.1.1 or newer
             -- see https://peps.python.org/pep-0644/
-            package:add("deps", "openssl >=1.1.1-a", "ca-certificates", {host = true, private = package:config("headeronly")})
+            package:add("deps", "openssl >=1.1.1-a", "ca-certificates", {host = true, private = headeronly})
         else
-            package:add("deps", "openssl", "ca-certificates", {host = true, private = package:config("headeronly")})
+            package:add("deps", "openssl", "ca-certificates", {host = true, private = headeronly})
         end
 
         -- set includedirs
@@ -132,7 +148,9 @@ package("python")
         package:addenv("PATH", "bin")
         package:addenv("PATH", "Scripts")
 
-        if package:config("headeronly") then
+        if stable_abi and not package:is_binary() then
+            fetch.apply_stable_abi(package, stable_abi)
+        elseif headeronly then
             package:set("links", "")
         end
     end)
@@ -140,6 +158,10 @@ package("python")
     on_fetch("fetch")
 
     on_install("@windows|x86", "@windows|x64", "@windows|arm64*", "@msys", "@cygwin", function (package)
+        local _, err = import("fetch", {rootdir = package:scriptdir()}).check_stable_abi(package)
+        if err then
+            raise(err)
+        end
         if package:version():ge("3.0") then
             os.cp("python.exe", path.join(package:installdir("bin"), "python3.exe"))
         else
@@ -157,6 +179,10 @@ package("python")
     end)
 
     on_install("@macosx", "@bsd", "@linux", function (package)
+        local _, err = import("fetch", {rootdir = package:scriptdir()}).check_stable_abi(package)
+        if err then
+            raise(err)
+        end
         local version = package:version()
 
         -- init configs
@@ -314,7 +340,29 @@ package("python")
         os.vrun("python -c \"import pip\"")
         os.vrun("python -c \"import setuptools\"")
         os.vrun("python -c \"import wheel\"")
-        if package:kind() ~= "binary" and not package:config("headeronly") then
+        if package:is_binary() then
+            return
+        end
+        local stable_abi, err = import("fetch", {rootdir = package:scriptdir()}).get_stable_abi(package)
+        if err then
+            raise(err)
+        end
+        if stable_abi then
+            local snippet = ([[
+                #if !defined(Py_LIMITED_API) || Py_LIMITED_API != 0x%08X
+                #error "Py_LIMITED_API does not match the requested stable ABI"
+                #endif
+            ]]):format(stable_abi)
+            if package:is_plat("windows", "mingw", "msys", "cygwin") then
+                snippet = snippet .. [[
+                    void test(void) {
+                        PyObject *module = PyModule_New("test");
+                        (void)module;
+                    }
+                ]]
+            end
+            assert(package:check_csnippets({test = snippet}, {includes = "Python.h"}))
+        elseif not package:config("headeronly") then
             assert(package:has_cfuncs("PyModule_New", {includes = "Python.h"}))
         end
     end)
