@@ -21,6 +21,12 @@ package("cgraph")
         add_syslinks("pthread")
     end
 
+    on_load("wasm", function (package)
+        package:add("cxflags", "-pthread")
+        package:add("ldflags", "-pthread")
+        package:add("shflags", "-pthread")
+    end)
+
     on_install(function (package)
         if package:has_tool("cxx", "cl") then
             package:add("cxxflags", "/utf-8")
@@ -42,6 +48,9 @@ package("cgraph")
                 end
                 if is_plat("linux", "bsd") then
                     add_syslinks("pthread")
+                elseif is_plat("wasm") then
+                    add_cxxflags("-pthread")
+                    add_shflags("-pthread")
                 end
         ]])
         import("package.tools.xmake").install(package)
