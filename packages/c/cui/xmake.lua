@@ -4,6 +4,7 @@ package("cui")
     set_license("MIT")
 
     add_urls("https://github.com/yappologistic/CUI/archive/refs/tags/$(version).tar.gz")
+    add_versions("v1.6.0", "df0a1bba8e0e20620b497390b5281dadc5c1afd4a479d87930571ac0811be836")
     add_versions("v1.5.0", "3fe33f12c12562c5b32998afe4334608083eed789d93617b06fe7461c32ea662")
 
     add_deps("cmake")
