@@ -6,6 +6,7 @@ package("rocksdb")
     add_urls("https://github.com/facebook/rocksdb/archive/refs/tags/$(version).tar.gz",
              "https://github.com/facebook/rocksdb.git")
 
+    add_versions("v11.14.0", "a3a87c445afaa04f4ba3b3d748c2034f1d63a70ae21bcd02c072f7b30e79f5ae")
     add_versions("v11.12", "d8a9d46f9182b47a8d4611c351d622518b1890b9e4e150d81478ab2f45ecd340")
     add_versions("v11.1.2", "3aba946031d27734eeea68ced7dd6f46629ba23a7b49945eb29aea68d1595311")
     add_versions("v11.1.1", "63f11183fe40725a0e89a9e392f2c86c94b90064f1d95f5173a02cfe40de13f7")
