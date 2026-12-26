@@ -9,7 +9,7 @@ package("slint")
 
     add_deps("cmake", "rust >=1.95.0")
 
-    on_load(function (package)
+    on_load("linux|native", "windows|native", "macosx|native", function (package)
         package:add("includedirs", "include", "include/slint")
         package:add("links", "slint_cpp")
         package:add("linkdirs", "lib")
@@ -20,7 +20,7 @@ package("slint")
         end
     end)
 
-    on_install(function (package)
+    on_install("linux|native", "windows|native", "macosx|native", function (package)
         local configs = {"-DSLINT_BUILD_EXAMPLES=OFF", "-DSLINT_BUILD_TESTING=OFF"}
         local packagedeps = {}
         if package:is_plat("linux") then
@@ -29,7 +29,7 @@ package("slint")
         import("package.tools.cmake").install(package, configs, {packagedeps = packagedeps})
     end)
 
-    on_test(function (package)
+    on_test("linux|native", "windows|native", "macosx|native", function (package)
         assert(package:check_cxxsnippets({test = [[
             void test() {
                 slint::SharedString text("Hello, Slint!");
