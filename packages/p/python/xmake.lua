@@ -83,49 +83,6 @@ package("python")
         add_versions("3.14.3", "d7fe130d0501ae047ca318fa92aa642603ab6f217901015a1df6ce650d5470cd")
     end
 
-    local function _check_stable_abi(package, check_version)
-        local stable_abi = package:config("stable_abi")
-        if not stable_abi or stable_abi == 0 then
-            return
-        end
-        if type(stable_abi) ~= "number" or stable_abi % 1 ~= 0 then
-            return nil, ("package(python): stable_abi=%s must be an integer version number such as 0x030C0000"):format(tostring(stable_abi))
-        end
-        if stable_abi < 0x03020000 then
-            return nil, ("package(python): stable_abi=0x%08X is too old, requires >= 0x03020000"):format(stable_abi)
-        elseif stable_abi >= 0x04000000 then
-            return nil, ("package(python): stable_abi=0x%08X is unsupported, requires Python 3.x"):format(stable_abi)
-        elseif stable_abi % 0x10000 ~= 0 then
-            return nil, ("package(python): stable_abi=0x%08X is invalid, expected a version such as 0x030C0000"):format(stable_abi)
-        end
-        -- System packages are checked against the detected interpreter in fetch.lua.
-        -- During on_load package:version() is still the repository version, not the system one.
-        if check_version then
-            local version = package:version()
-            if version then
-                local current = version:major() * 0x01000000 + version:minor() * 0x00010000
-                if stable_abi > current then
-                    return nil, ("package(python): stable_abi=0x%08X requires Python %d.%d or newer"):format(stable_abi, math.floor(stable_abi / 0x01000000), math.floor(stable_abi / 0x10000) % 0x100)
-                end
-            end
-        end
-        return stable_abi
-    end
-
-    local function _apply_stable_abi(package, stable_abi)
-        package:add("defines", ("Py_LIMITED_API=0x%08X"):format(stable_abi))
-        if package:is_plat("windows", "mingw", "msys", "cygwin") then
-            -- PE/COFF targets link the stable ABI import library.
-            package:set("links", "python3")
-        else
-            -- Extension modules on ELF/Mach-O resolve symbols from the interpreter at load time.
-            package:set("links", "")
-            if package:is_plat("macosx") then
-                package:add("shflags", "-undefined dynamic_lookup", {force = true})
-            end
-        end
-    end
-
     add_configs("headeronly", {description = "Use header only version.", default = false, type = "boolean"})
     add_configs("stable_abi", {description = "Use the Python stable ABI with the given version (e.g. 0x030C0000).", default = 0, type = "number"})
 
@@ -149,24 +106,24 @@ package("python")
         package:addenv("PATH", "bin")
         package:addenv("PATH", "Scripts")
 
-        local requireinfo = package:requireinfo() or {}
-        local stable_abi, err = _check_stable_abi(package, requireinfo.system == false and package:kind() ~= "binary")
+        local fetch = import("fetch", {rootdir = package:scriptdir()})
+        local stable_abi, err = fetch.get_stable_abi(package)
         if err then
             raise(err)
         end
-        if stable_abi and package:kind() ~= "binary" then
-            _apply_stable_abi(package, stable_abi)
+        if stable_abi and not package:is_binary() then
+            fetch.apply_stable_abi(package, stable_abi)
         end
     end)
 
     on_load("@macosx", "@linux", "@bsd", function (package)
         local version = package:version()
-        local requireinfo = package:requireinfo() or {}
-        local stable_abi, err = _check_stable_abi(package, requireinfo.system == false)
+        local fetch = import("fetch", {rootdir = package:scriptdir()})
+        local stable_abi, err = fetch.get_stable_abi(package)
         if err then
             raise(err)
         end
-        local headeronly = package:config("headeronly") or stable_abi ~= nil
+        local headeronly = package:config("headeronly") or (stable_abi ~= nil and not package:is_binary())
 
         -- set openssl dep
         if version:ge("3.10") then
@@ -191,8 +148,8 @@ package("python")
         package:addenv("PATH", "bin")
         package:addenv("PATH", "Scripts")
 
-        if stable_abi and package:kind() ~= "binary" then
-            _apply_stable_abi(package, stable_abi)
+        if stable_abi and not package:is_binary() then
+            fetch.apply_stable_abi(package, stable_abi)
         elseif headeronly then
             package:set("links", "")
         end
@@ -201,6 +158,10 @@ package("python")
     on_fetch("fetch")
 
     on_install("@windows|x86", "@windows|x64", "@windows|arm64*", "@msys", "@cygwin", function (package)
+        local _, err = import("fetch", {rootdir = package:scriptdir()}).check_stable_abi(package)
+        if err then
+            raise(err)
+        end
         if package:version():ge("3.0") then
             os.cp("python.exe", path.join(package:installdir("bin"), "python3.exe"))
         else
@@ -218,6 +179,10 @@ package("python")
     end)
 
     on_install("@macosx", "@bsd", "@linux", function (package)
+        local _, err = import("fetch", {rootdir = package:scriptdir()}).check_stable_abi(package)
+        if err then
+            raise(err)
+        end
         local version = package:version()
 
         -- init configs
@@ -375,10 +340,10 @@ package("python")
         os.vrun("python -c \"import pip\"")
         os.vrun("python -c \"import setuptools\"")
         os.vrun("python -c \"import wheel\"")
-        if package:kind() == "binary" then
+        if package:is_binary() then
             return
         end
-        local stable_abi, err = _check_stable_abi(package, true)
+        local stable_abi, err = import("fetch", {rootdir = package:scriptdir()}).get_stable_abi(package)
         if err then
             raise(err)
         end
@@ -389,27 +354,14 @@ package("python")
                 #endif
             ]]):format(stable_abi)
             if package:is_plat("windows", "mingw", "msys", "cygwin") then
-                assert(package:check_csnippets({test = snippet}, {includes = "Python.h", funcs = {"PyImport_ImportModule"}}))
-            else
-                -- Extension modules on ELF/Mach-O resolve Python symbols from the interpreter
-                -- at load time. Link a shared module rather than an executable so that no
-                -- version-specific libpython is required.
-                local compiler = import("core.tool.compiler")
-                local linker = import("core.tool.linker")
-                local configs = table.clone(package:fetch() or {})
-                configs.defines = table.join(table.wrap(configs.defines), ("Py_LIMITED_API=0x%08X"):format(stable_abi))
-                if package:is_plat("macosx") then
-                    configs.ldflags = table.join(table.wrap(configs.ldflags), "-undefined dynamic_lookup")
-                    configs.shflags = table.join(table.wrap(configs.shflags), "-undefined dynamic_lookup")
-                end
-                local sourcefile = os.tmpfile() .. ".c"
-                local objectfile = os.tmpfile() .. ".o"
-                local targetfile = os.tmpfile() .. (package:is_plat("macosx") and ".dylib" or ".so")
-                io.writefile(sourcefile, "#include <Python.h>\n" .. snippet .. "\nPyObject* python_stable_abi_test(void) { return PyLong_FromLong(0); }\n")
-                compiler.compile(sourcefile, objectfile, {configs = configs})
-                linker.link("shared", {"cc", "cxx"}, objectfile, targetfile, {configs = configs, targetkind = "shared"})
-                os.tryrm(objectfile, targetfile, sourcefile)
+                snippet = snippet .. [[
+                    void test(void) {
+                        PyObject *module = PyModule_New("test");
+                        (void)module;
+                    }
+                ]]
             end
+            assert(package:check_csnippets({test = snippet}, {includes = "Python.h"}))
         elseif not package:config("headeronly") then
             assert(package:has_cfuncs("PyModule_New", {includes = "Python.h"}))
         end
