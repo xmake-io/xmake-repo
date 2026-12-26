@@ -29,7 +29,6 @@ local legacy_packages =
 ,   "libjpeg"
 ,   "libmspack"
 ,   "mscharconv"
-,   "named_type"
 ,   "newtondynamics"
 ,   "newtondynamics3"
 ,   "nv-codec-headers"
