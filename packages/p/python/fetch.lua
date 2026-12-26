@@ -91,7 +91,7 @@ function _find_library(package, opt)
 
     local stable_abi, err = get_stable_abi(package)
     if err then
-        return false
+        raise(err)
     end
     if stable_abi then
         local ver = version:split("%.")
