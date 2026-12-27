@@ -6,6 +6,7 @@ package("yojimbo")
     add_urls("https://github.com/mas-bandwidth/yojimbo/archive/refs/tags/$(version).tar.gz",
              "https://github.com/mas-bandwidth/yojimbo.git")
 
+    add_versions("v1.17.1", "afe277c2fb0dde4d4e9e5ed745e394cd5f68038a19aa63346cf4b8c21e417b0e")
     add_versions("v1.2.5", "0bbac01643f47f4167c884b88a10ed64b327eb4c6cae920551d7bcd447f1e292")
 
     if is_plat("windows") then
