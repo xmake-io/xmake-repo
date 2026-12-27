@@ -28,7 +28,7 @@ package("gdal")
     add_configs("gif", {description = "Use GIF.", default = false, type = "boolean"})
     add_configs("iconv", {description = "Use Iconv.", default = false, type = "boolean"})
     add_configs("jpeg", {description = "Use JPEG.", default = false, type = "boolean"})
-    add_configs("openjpeg", {description = "Use OpenJPEG.", default = true, type = "boolean"}) -- default true to keep compatibility
+    add_configs("openjpeg", {description = "Use OpenJPEG.", default = true, type = "boolean"})
     add_configs("openssl", {description = "Use OpenSSL.", default = false, type = "boolean"})
     add_configs("png", {description = "Use PNG.", default = false, type = "boolean"})
     add_configs("sqlite3", {description = "Use SQLite3.", default = false, type = "boolean"})
