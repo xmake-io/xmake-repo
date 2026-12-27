@@ -34,6 +34,10 @@ package("libsodium")
             else
                 table.insert(configs, "--enable-static=yes")
                 table.insert(configs, "--enable-shared=no")
+                if package:is_plat("linux") and package:config("pic") then
+                    -- Prevent libtool from using -fPIE for static objects linked into shared libraries.
+                    table.insert(configs, "--with-pic")
+                end
             end
             local cflags = {}
             if package:is_plat("linux") and package:is_arch("arm64") then
