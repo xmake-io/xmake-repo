@@ -1,0 +1,75 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 12db977..0287341 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -1,5 +1,9 @@
+ cmake_minimum_required(VERSION 3.10)
+-
++
++if (POLICY CMP0091)
++  cmake_policy(SET CMP0091 NEW)
++endif()
++
+ project(LASZIP CXX C)
+ set(CMAKE_CXX_STANDARD 17)
+ string(TOLOWER ${PROJECT_NAME} PROJECT_NAME_LOWER)
+@@ -20,6 +24,6 @@ endif()
+ # the next line is the ONLY place in the entire laszip system where
+ # the version info is hard-coded
+-set(LASZIP_API_VERSION_STRING "3.5.1" CACHE STRING "LASzip version" FORCE)
+-
++set(LASZIP_API_VERSION_STRING "3.5.0" CACHE STRING "LASzip version" FORCE)
++
+ include (CheckIncludeFileCXX)
+ include(${ROOT_DIR}/cmake/common.cmake NO_POLICY_SCOPE)
+diff --git a/cmake/macros.cmake b/cmake/macros.cmake
+index cd23260..b4ffb4b 100644
+--- a/cmake/macros.cmake
++++ b/cmake/macros.cmake
+@@ -64,7 +64,6 @@ macro(LASZIP_ADD_LIBRARY _name)
+         CLEAN_DIRECT_OUTPUT 1
+         FOLDER Libraries
+     )
+-    set_property(TARGET ${_name} PROPERTY CXX_STANDARD 11)
+-
++
+     install(TARGETS ${_name}
+         EXPORT LASZIPTargets
+diff --git a/cmake/win32_compiler_options.cmake b/cmake/win32_compiler_options.cmake
+index 95049b8..13e9202 100644
+--- a/cmake/win32_compiler_options.cmake
++++ b/cmake/win32_compiler_options.cmake
+@@ -50,20 +50,5 @@ if (MSVC)
+         endif()
+     endif()
+-
+-    option(PDAL_USE_STATIC_RUNTIME "Use the static runtime" FALSE)
+-    if (PDAL_USE_STATIC_RUNTIME)
+-      set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} /MT")
+-
+-      # Note that the CMake cache will still show /MD
+-      # http://www.cmake.org/Wiki/CMake_FAQ#Dynamic_Replace
+-      foreach(flag_var
+-        CMAKE_CXX_FLAGS CMAKE_CXX_FLAGS_DEBUG CMAKE_CXX_FLAGS_RELEASE
+-        CMAKE_CXX_FLAGS_MINSIZEREL CMAKE_CXX_FLAGS_RELWITHDEBINFO)
+-        if(${flag_var} MATCHES "/MD")
+-          string(REGEX REPLACE "/MD" "/MT" ${flag_var} "${${flag_var}}")
+-        endif(${flag_var} MATCHES "/MD")
+-      endforeach(flag_var)
+-    endif()
+-
++
+ endif(MSVC)
+ add_definitions(-DWIN32_LEAN_AND_MEAN)
+diff --git a/dll/CMakeLists.txt b/dll/CMakeLists.txt
+index 304f4c2..efb7a6b 100644
+--- a/dll/CMakeLists.txt
++++ b/dll/CMakeLists.txt
+@@ -1,7 +1 @@
+-set(LASZIP_API_SOURCES
+-    laszip_api.h
+-    laszip_api.c
+-)
+-
+-LASZIP_ADD_LIBRARY(${LASZIP_API_LIB_NAME} ${LASZIP_API_SOURCES})
+ LASZIP_ADD_INCLUDES("laszip" "${CMAKE_CURRENT_SOURCE_DIR}/laszip_api.h" "${CMAKE_SOURCE_DIR}/include/laszip/laszip_common.h" ${LASZIP_API_VERSION_H})
