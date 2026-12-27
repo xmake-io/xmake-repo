@@ -18,9 +18,12 @@ package("cgal")
     add_versions("5.4", "dbca692666866df5979ef14264570b85a00f21cb77a9f9420ec0823ce8fae473")
     add_versions("5.5.2", "77b17ba5d43fe844c0eca7fb7eff7d5687174b037290c390f1251ef44cc4909b")
 
+    -- Backport CGAL/cgal#9652 (fixes CGAL/cgal#9168) from 6.3-beta1.
+    add_patches(">=6.0 <=6.2.1", "patches/6.0/clang-cl-icx-fp.patch", "d73013abcb086467222d6af5609c7062eb926b7f653e86f5f9ee719cebdda26a")
+
     add_configs("header_only", {description = "Use header only version.", default = true, type = "boolean"})
     add_configs("gmp", {description = "Use gmp/mpfr.", default = is_plat("macosx", "linux"), type = "boolean"})
-    
+
     if is_plat("mingw") and is_subhost("msys") then
         add_extsources("pacman::cgal")
     elseif is_plat("linux") then
