@@ -4,6 +4,7 @@ package("sqlcipher")
     set_license("BSD-3-Clause")
 
     set_urls("https://github.com/sqlcipher/sqlcipher/archive/refs/tags/v$(version).tar.gz")
+    add_versions("4.22.0", "da37fa00352b7f95fbea49edbe564bceb6279ba780fe011caf6c3bf4d9807089")
     add_versions("4.20.0", "38705f51b61ac0636a5fd064f9a77fafabc7227b2aa2513f1b14c8bb1102affc")
     add_versions("4.19.0", "7075f96cbabe45b4ecfc2e6b1745a625f856f695b0827a5506ce9ed85b906aa0")
     add_versions("4.17.0", "79c0e164b9c059e7487bf8f29272f601cca5f3312cc267461f81e349962a5058")
