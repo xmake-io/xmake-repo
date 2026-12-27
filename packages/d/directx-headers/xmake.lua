@@ -6,6 +6,7 @@ package("directx-headers")
 
     add_urls("https://github.com/microsoft/DirectX-Headers/archive/refs/tags/$(version).zip",
              "https://github.com/microsoft/DirectX-Headers.git")
+    add_versions("v1.721.2", "54de6fec32dd082f28d80da0bb746179678778f230c46b2211013aecaa495d65")
     add_versions("v1.619.5", "e839554c5c14e2fcce85ca99085ffa255626f054b44c2c10683f1062bc30401b")
     add_versions("v1.619.4", "bced67954ffd6751651e8ea6ddf988241dae16447186d89c56063aaa7672d4cd")
     add_versions("v1.619.1", "9eb8b102a90a42e4ea72a825f7d249d55ec90d164f030966c9b7784b93374927")
@@ -19,6 +20,8 @@ package("directx-headers")
     add_versions("v1.613.0", "38852327d998e54d9faac93be28c1f8b6489442832eb380004e2fecedd907eef")
     add_versions("v1.610.0", "ce8036d57e4b3b87167bf82a0236fc09cba4ffa7088322912b8ce82f284555db")
 
+    -- MinGW and the WSL stubs lack E_ILLEGAL_STATE_CHANGE.
+    add_patches("1.721.2", "patches/1.721.2/state-object-database.patch", "7a95077a204a0b2e4a3bacfeee4f012bf4407e802202790ae8a3d70560064e2c")
     add_patches("1.610.0", path.join(os.scriptdir(), "patches", "1.610.0", "mingw.patch"), "7409d90adb1513e8683cc6d16aba1a3e73643c3e04b9af70474a5b13323be0fb")
 
     add_configs("shared", {description = "Build shared library.", default = false, type = "boolean", readonly = true})
@@ -37,9 +40,10 @@ package("directx-headers")
     end)
 
     on_test(function (package)
+        local configs = {languages = (package:version() and package:version():lt("1.721.2")) and "cxx14" or "cxx17"}
         if package:is_plat("windows", "mingw") then
-            assert(package:has_cxxtypes("CD3DX12FeatureSupport", {configs = {languages = "cxx14"}, includes = "directx/d3dx12.h"}))
+            assert(package:has_cxxtypes("CD3DX12FeatureSupport", {configs = configs, includes = "directx/d3dx12.h"}))
         else
-            assert(package:has_cxxincludes("wsl/winadapter.h", {configs = {languages = "cxx14"}}))
+            assert(package:has_cxxincludes("wsl/winadapter.h", {configs = configs}))
         end
     end)

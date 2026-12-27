@@ -1,0 +1,12 @@
+diff --git a/include/directx/d3dx12_state_object_database.h b/include/directx/d3dx12_state_object_database.h
+--- a/include/directx/d3dx12_state_object_database.h
++++ b/include/directx/d3dx12_state_object_database.h
+@@ -16,4 +16,8 @@
+ #if defined(D3D12_SDK_VERSION) && (D3D12_SDK_VERSION >= 620)
++#ifndef E_ILLEGAL_STATE_CHANGE
++#define E_ILLEGAL_STATE_CHANGE ((HRESULT)0x8000000DL)
++#endif
++
+ #include <vector>
+ #include <unordered_map>
+ #include <algorithm>
