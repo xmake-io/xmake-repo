@@ -7,6 +7,7 @@ package("libsodium")
              "https://github.com/jedisct1/libsodium/releases/download/$(version)-RELEASE/libsodium-$(version).tar.gz",
              "https://github.com/jedisct1/libsodium.git")
 
+    add_versions("1.0.23", "7a43b97568d3a6b6dbfe1ccef8f13a7a0a04d8ec06499c0353014d5bfe47adf4")
     add_versions("1.0.22", "adbdd8f16149e81ac6078a03aca6fc03b592b89ef7b5ed83841c086191be3349")
     add_versions("1.0.21", "9e4285c7a419e82dedb0be63a72eea357d6943bc3e28e6735bf600dd4883feaf")
     add_versions("1.0.20", "ebb65ef6ca439333c2bb41a0c1990587288da07f6c7fd07cb3a18cc18d30ce19")
