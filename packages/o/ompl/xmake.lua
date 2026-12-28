@@ -6,6 +6,7 @@ package("ompl")
     add_urls("https://github.com/ompl/ompl/archive/refs/tags/$(version).tar.gz",
              "https://github.com/ompl/ompl.git", {submodules = false})
 
+    add_versions("2.0.3", "be51aa2c5ffaeab48be713eb90f3fa399fa2dc8f9b5fe1681cce22722cd64ea4")
     add_versions("2.0.2", "d867190a46a7f730923475a68af2e09fc9e796017a59be395a4bf3900d0c3ae4")
     add_versions("2.0.1", "365f052d5fb4419ed016394ddb26ab83dee6514b90565ad30af044a09b122aef")
     add_versions("2.0.0", "643d3218aca72ea9007daea0b5871d534b9cd3239d2e4cc140b152be86c8eb2c")
