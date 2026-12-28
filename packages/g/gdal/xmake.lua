@@ -41,6 +41,11 @@ package("gdal")
     on_load(function (package)
         package:add("deps", "proj", {configs = {curl = package:config("curl"), shared = package:config("shared")}})
 
+        if package:config("sqlite3") then
+            -- The GeoPackage driver requires SQLite's R*Tree module.
+            package:add("deps", "sqlite3", {configs = {rtree = true}})
+        end
+
         local configdeps = {
             curl = "libcurl",
             geos = "geos",
@@ -50,7 +55,6 @@ package("gdal")
             openjpeg = "openjpeg",
             openssl = "openssl3",
             png = "libpng",
-            sqlite3 = "sqlite3",
             xercesc = "xerces-c",
         }
 
