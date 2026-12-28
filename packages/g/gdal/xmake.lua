@@ -121,9 +121,10 @@ package("gdal")
             table.insert(configs, "-DGDAL_USE_XERCESC=ON")
         end
 
-        --fix gdal compile on msvc debug mode
+        -- GDAL 3.12.0 and later enable /MP, which implies /FS on MSVC.
         local cxflags
-        if package:debug() and package:is_plat("windows") then
+        if package:debug() and package:is_plat("windows") and package:has_tool("cxx", "cl") and
+           package:version() and package:version():lt("3.12.0") then
             cxflags = "/FS"
         end
         import("package.tools.cmake").install(package, configs,
