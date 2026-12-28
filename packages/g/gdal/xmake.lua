@@ -40,6 +40,7 @@ package("gdal")
     add_configs("openssl", {description = "Use OpenSSL.", default = false, type = "boolean"})
     add_configs("png", {description = "Use PNG.", default = false, type = "boolean"})
     add_configs("sqlite3", {description = "Use SQLite3.", default = false, type = "boolean"})
+    add_configs("tiff", {description = "Use libtiff.", default = false, type = "boolean"})
     add_configs("xercesc", {description = "Use Xerces-C.", default = false, type = "boolean"})
 
     if is_plat("windows") then
@@ -63,6 +64,7 @@ package("gdal")
             openjpeg = "openjpeg",
             openssl = "openssl3",
             png = "libpng",
+            tiff = "libtiff",
             xercesc = "xerces-c",
         }
 
@@ -135,6 +137,10 @@ package("gdal")
         if package:config("sqlite3") then
             table.insert(packagedeps, "sqlite3")
             table.insert(configs, "-DGDAL_USE_SQLITE3=ON")
+        end
+        if package:config("tiff") then
+            table.insert(packagedeps, "libtiff")
+            table.insert(configs, "-DGDAL_USE_TIFF=ON")
         end
         if package:config("xercesc") then
             table.insert(packagedeps, "xerces-c")
