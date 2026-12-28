@@ -30,6 +30,11 @@ package("gdal")
     -- Backport OSGeo/gdal#14743 for incomplete GeoTIFF overview types with older libc++.
     add_patches(">=3.13.1 <=3.13.4", "patches/3.13.1/gtiff-jpeg-overview.patch", "eee17698dea3d5ecc3cedd31c9deddb022398cbd9b68f9bc75570d7983f58716")
 
+    if is_plat("android") then
+        -- NDK r22 needs explicit stream headers and ARMv7 link checks for lseek64 and __aeabi_d2h.
+        add_patches(">=3.13.1 <=3.13.4", "patches/3.13.1/android-armv7.patch", "8dd89814dad7f0ffa016447f1b84245d5d7df682f12a36b38d165b90935ac520")
+    end
+
     add_deps("cmake")
     add_configs("apps", {description = "Build GDAL applications.", default = false, type = "boolean"})
     add_configs("curl", {description = "Use CURL.", default = false, type = "boolean"})

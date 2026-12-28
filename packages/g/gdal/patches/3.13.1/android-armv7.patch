@@ -1,0 +1,47 @@
+diff --git a/alg/raster_stats.h b/alg/raster_stats.h
+--- a/alg/raster_stats.h
++++ b/alg/raster_stats.h
+@@ -16,4 +16,5 @@
+ #include <cmath>
+ #include <limits>
+ #include <optional>
++#include <ostream>
+ #include <unordered_map>
+diff --git a/alg/viewshed/viewshed_types.h b/alg/viewshed/viewshed_types.h
+--- a/alg/viewshed/viewshed_types.h
++++ b/alg/viewshed/viewshed_types.h
+@@ -9,3 +9,4 @@
+ #include <algorithm>
+ #include <limits>
++#include <ostream>
+ #include <string>
+diff --git a/apps/gdalalg_raster_zonal_stats.cpp b/apps/gdalalg_raster_zonal_stats.cpp
+--- a/apps/gdalalg_raster_zonal_stats.cpp
++++ b/apps/gdalalg_raster_zonal_stats.cpp
+@@ -17,4 +17,6 @@
+ #include "gdal_utils.h"
+ #include "ogrsf_frmts.h"
+ 
++#include <sstream>
++
+ //! @cond Doxygen_Suppress
+diff --git a/cmake/helpers/configure.cmake b/cmake/helpers/configure.cmake
+--- a/cmake/helpers/configure.cmake
++++ b/cmake/helpers/configure.cmake
+@@ -53,6 +53,7 @@
+       #endif
+       int main() {
+-        _Float16 h = 1;
++        volatile double input = 1;
++        volatile _Float16 h = static_cast<_Float16>(input);
+         float f = h;
+         double d = h;
+         return f != 0 && d != 0 ? 0 : 1;
+@@ -174,6 +175,6 @@
+   endif ()
+ 
+-  check_function_exists(fseek64 HAVE_LSEEK64)
++  check_function_exists(lseek64 HAVE_LSEEK64)
+   if (HAVE_LSEEK64)
+     set(VSI_LSEEK64 "lseek64")
+   else()
