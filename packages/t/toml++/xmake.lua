@@ -6,6 +6,7 @@ package("toml++")
     add_urls("https://github.com/marzer/tomlplusplus/archive/refs/tags/$(version).tar.gz",
              "https://github.com/marzer/tomlplusplus.git")
 
+    add_versions("v3.5.2", "d1fda591467cdf06f61ccf977cafca726c23a383445cbf3c41c1ba2457d6af17")
     add_versions("v3.5.1", "4821c769370a6489b6a37814f16f3769eee0f2e733a5c129d5d99e2515a95c2b")
     add_versions("v2.5.0", "2e246ee126cfb7bd68edd7285d5bb5c8c5296121ce809306ee71cfd6127c76a6")
     add_versions("v3.0.0", "934ad62e82ae5ee67bdef512b39d24ddba45e012fb94e22b39fa1fb192bdabab")
