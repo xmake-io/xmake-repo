@@ -21,6 +21,14 @@ package("gdal")
     add_versions("3.8.5", "0c865c7931c7e9bb4832f50fb53aec8676cbbaccd6e55945011b737fb89a49c2")
     add_versions("3.5.1", "7c4406ca010dc8632703a0a326f39e9db25d9f1f6ebaaeca64a963e3fac123d1")
 
+    -- Fix for libc++
+    -- OSGeo/gdal#15302
+    add_patches(">=3.13.1 <=3.13.4", "patches/3.13.1/missing-cstdlib.patch", "eb17aaa63c3e2df9a3cc39db0665780fb89bbec009e3391b12e39b2ca82a37d9")
+    -- OSGeo/gdal#15444 (clang-cl and libc++)
+    add_patches(">=3.13.1 <=3.13.4", "patches/3.13.1/clang-cl-simd.patch", "2a156cc71aff9910cfd34f43215a9f5b0f706b438208e9c3762b135c66cac394")
+    -- Backport OSGeo/gdal#14743 for incomplete GeoTIFF overview types with older libc++.
+    add_patches(">=3.13.1 <=3.13.4", "patches/3.13.1/gtiff-jpeg-overview.patch", "eee17698dea3d5ecc3cedd31c9deddb022398cbd9b68f9bc75570d7983f58716")
+
     add_deps("cmake")
     add_configs("apps", {description = "Build GDAL applications.", default = false, type = "boolean"})
     add_configs("curl", {description = "Use CURL.", default = false, type = "boolean"})
@@ -74,6 +82,12 @@ package("gdal")
         table.insert(configs, "-DCMAKE_BUILD_TYPE=" .. (package:debug() and "Debug" or "Release"))
         table.insert(configs, "-DBUILD_SHARED_LIBS=" .. (package:config("shared") and "ON" or "OFF"))
         table.insert(configs, "-DBUILD_APPS=" .. (package:config("apps") and "ON" or "OFF"))
+
+        -- Earlier releases need SSSE3 but lack the AVX2 helpers patched by OSGeo/gdal#15444.
+        if package:version() and package:version():lt("3.13.1") and
+           package:is_plat("windows") and package:has_tool("cxx", "clang_cl") then
+            table.insert(configs, "-DGDAL_SSSE3_FLAG=/clang:-mssse3")
+        end
 
         local packagedeps = {"proj"}
         if package:config("curl") then
