@@ -63,7 +63,10 @@ package("proj")
         if package:config("curl") and (package:version():le("9.4")) then
             io.replace("src/lib_proj.cmake", "${CURL_LIBRARIES}", "CURL::libcurl", {plain = true})
         end
-        io.insert("src/filemanager.cpp", 1, "#include <cstdint>")
+        -- GCC 15.1 on Windows needs <cstdint> for uint32_t (OSGeo/PROJ#4473, backported in OSGeo/PROJ#4478).
+        if package:version():ge("8.2") and package:version():lt("9.6.1") then
+            io.insert("src/filemanager.cpp", 1, "#include <cstdint>")
+        end
 
         table.insert(configs, "-DCMAKE_BUILD_TYPE=" .. (package:is_debug() and "Debug" or "Release"))
         table.insert(configs, "-DBUILD_SHARED_LIBS=" .. (package:config("shared") and "ON" or "OFF"))
