@@ -33,6 +33,13 @@ package("proj")
     add_deps("nlohmann_json", {configs = {cmake = true}})
 
     on_load(function (package)
+        if package:is_cross() then
+            -- Generating proj.db requires a SQLite shell that runs on the build host.
+            -- Keep the Windows host SQLite build and its link test on the same runtime.
+            local configs = is_host("windows") and {runtimes = "MT"} or nil
+            package:add("deps", "sqlite3~cli", {host = true, private = true, configs = configs})
+        end
+
         if package:config("tiff") then
             package:add("deps", "libtiff")
         end
@@ -48,17 +55,27 @@ package("proj")
         end
     end)
 
-    on_install("!wasm and (!android or android@!windows)", function (package)
+    on_install(function (package)
         local configs = {
             "-DNLOHMANN_JSON_ORIGIN=external",
             "-DBUILD_TESTING=OFF",
             "-DPROJ_TESTS=OFF",
         }
 
-        -- windows@arm64 cann't generate proj.db
-        if package:is_plat("windows") and package:is_arch("arm64") then
-            io.replace("CMakeLists.txt", "add_subdirectory(data)", "", {plain = true})
-            table.insert(configs, "-DEMBED_RESOURCE_FILES=OFF")
+        if package:is_cross() then
+            import("lib.detect.find_program")
+
+            -- CMake can pick the target shell when generating proj.db.
+            local paths = {}
+            for _, dep in ipairs(package:plaindeps()) do
+                if dep:name() == "sqlite3" and dep:is_host() and not dep:is_system() then
+                    table.insert(paths, dep:installdir("bin"))
+                    break
+                end
+            end
+            local sqlite3 = find_program("sqlite3", {paths = paths, check = "--version", force = true})
+            assert(sqlite3, "host sqlite3 CLI is required to generate proj.db")
+            table.insert(configs, "-DEXE_SQLITE3=" .. sqlite3)
         end
         if package:config("curl") and (package:version():le("9.4")) then
             io.replace("src/lib_proj.cmake", "${CURL_LIBRARIES}", "CURL::libcurl", {plain = true})
