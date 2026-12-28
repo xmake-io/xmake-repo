@@ -73,7 +73,7 @@ package("gdal")
         end
     end)
 
-    on_install("windows|x86", "windows|x64", "macosx", "linux", function (package)
+    on_install("windows|x86", "windows|x64", "macosx", "linux", "android", function (package)
         local configs = {
             "-DBUILD_TESTING=OFF",
             "-DGDAL_USE_EXTERNAL_LIBS=OFF",
@@ -82,6 +82,12 @@ package("gdal")
         table.insert(configs, "-DCMAKE_BUILD_TYPE=" .. (package:debug() and "Debug" or "Release"))
         table.insert(configs, "-DBUILD_SHARED_LIBS=" .. (package:config("shared") and "ON" or "OFF"))
         table.insert(configs, "-DBUILD_APPS=" .. (package:config("apps") and "ON" or "OFF"))
+
+        if package:is_plat("android") then
+            -- GDAL's CMakeLists.txt probes Python even with bindings off, which fails under CMP0190.
+            -- TODO: Remove when a clean configure skips find_package(Python) with bindings disabled.
+            table.insert(configs, "-DCMAKE_DISABLE_FIND_PACKAGE_Python=ON")
+        end
 
         -- Earlier releases need SSSE3 but lack the AVX2 helpers patched by OSGeo/gdal#15444.
         if package:version() and package:version():lt("3.13.1") and
