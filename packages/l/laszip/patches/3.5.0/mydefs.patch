@@ -1,0 +1,64 @@
+From 93e26e2d02c2cc07fb7aa3d5c05674d5eee1c827 Mon Sep 17 00:00:00 2001
+From: rapidlasso GmbH <jochen.keil@rapidlasso.de>
+Date: Mon, 12 Jan 2026 14:37:10 +0100
+Subject: [PATCH] LAStools sync: compiler warnings, C standard, file delete
+ using std::filesystem
+
+[Backport for xmake-repo]
+Keep the FileDelete changes that avoid system() on iOS and the headers
+needed for std::filesystem and MinGW's uint32_t.
+---
+ src/mydefs.cpp |   22 +++++++++-------------
+ src/mydefs.hpp |    5 +++--
+ 2 files changed, 12 insertions(+), 15 deletions(-)
+
+diff --git a/src/mydefs.cpp b/src/mydefs.cpp
+index ab9f3bf..21078d0 100644
+--- a/src/mydefs.cpp
++++ b/src/mydefs.cpp
+@@ -295,17 +295,13 @@ FILE* LASfopen(const char* const filename, const char* const mode) {
+ /// <param name="filename">absolute filename to delete</param>
+ /// <param name="onFailMsg">message type on failure</param>
+-void FileDelete(std::string filename, LAS_MESSAGE_TYPE onFailMsg) {
+-  if (filename.empty()) return;
+-  std::string cmd;
+-#ifdef _WIN32
+-  cmd = "del ";
+-#else
+-  cmd = "rm ";
+-#endif
+-  cmd += filename;
+-  LASMessage(LAS_VERY_VERBOSE, "deleting '%s'", filename.c_str());
+-  int res = system(cmd.c_str());
+-  if (res != 0) {
+-    LASMessage(onFailMsg, "delete of file '%s' failed [%d]", filename.c_str(), res);
++void FileDelete(std::filesystem::path file, LAS_MESSAGE_TYPE onFailMsg) {
++  if (file.string().empty()) return;
++  LASMessage(LAS_VERBOSE, "deleting '%s'", file.string().c_str());
++  try {
++    if (!std::filesystem::remove(file)) {
++      LASMessage(LAS_WARNING, "file not found: '%s'", file.string().c_str());
++    }
++  } catch (const std::filesystem::filesystem_error& e) {
++    LASMessage(onFailMsg, "delete of file '%s' failed [%s]", file.string().c_str(), e.what());
+   }
+ }
+diff --git a/src/mydefs.hpp b/src/mydefs.hpp
+index 7d3986e..e1556b2 100644
+--- a/src/mydefs.hpp
++++ b/src/mydefs.hpp
+@@ -55,2 +55,3 @@
+ #include <stdlib.h>
++#include <cstdint>
+ #include <cstdarg>
+@@ -58,4 +59,4 @@
+ #include <sys/stat.h>
+-
+ #include <cmath>
++#include <filesystem>
+ #include <type_traits>
+@@ -363,3 +364,3 @@ bool validate_utf8(const char* utf8, bool restrict_to_two_bytes = false) noexcep
+ FILE* LASfopen(const char* const filename, const char* const mode);
+-void FileDelete(std::string filename, LAS_MESSAGE_TYPE onFailMsg = LAS_WARNING);
++void FileDelete(std::filesystem::path file, LAS_MESSAGE_TYPE onFailMsg = LAS_WARNING);
+ const char* indent_text(const char* text, const char* indent);
