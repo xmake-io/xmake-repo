@@ -155,6 +155,7 @@ package("opencv")
             package:add("deps", "cmake")
             package:add("deps", "pkgconf", {host = true, private = true})
             if package:is_cross() and not package:config("bundled") then
+                -- host_configs: can be removed when https://github.com/xmake-io/xmake/pull/7968 resolved
                 local host_configs = {}
                 if is_subhost("windows") then
                     host_configs.runtimes = package:has_runtime("MT", "MTd", "MD", "MDd") and package:runtimes() or "MD"
@@ -264,9 +265,8 @@ package("opencv")
             if package:version():ge("4.8") then
                 os.vrunv("flatc", {"--cpp", "-o", "modules/dnn/misc/tflite", "modules/dnn/src/tflite/schema.fbs"})
             end
-            local zlib = package:dep("zlib")
-            if zlib and not zlib:is_system() then
-                table.insert(configs, "-DZLIB_ROOT=" .. path.unix(zlib:installdir()))
+            if not package:dep("zlib"):is_system() then
+                table.insert(configs, "-DZLIB_ROOT=" .. path.unix(package:dep("zlib"):installdir()))
             end
             table.insert(configs, "-DBUILD_ZLIB=OFF")
             table.insert(configs, "-DBUILD_HARFBUZZ=OFF")
