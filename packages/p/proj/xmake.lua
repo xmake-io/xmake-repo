@@ -64,19 +64,10 @@ package("proj")
         }
 
         if package:is_cross() then
-            import("lib.detect.find_program")
-
-            -- CMake can pick the target shell when generating proj.db.
-            local paths = {}
-            for _, dep in ipairs(package:plaindeps()) do
-                if dep:name() == "sqlite3" and dep:is_host() and not dep:is_system() then
-                    table.insert(paths, dep:installdir("bin"))
-                    break
-                end
-            end
-            local sqlite3 = find_program("sqlite3", {paths = paths, check = "--version", force = true})
+            import("lib.detect.find_tool")
+            local sqlite3 = find_tool("sqlite3")
             assert(sqlite3, "host sqlite3 CLI is required to generate proj.db")
-            table.insert(configs, "-DEXE_SQLITE3=" .. sqlite3)
+            table.insert(configs, "-DEXE_SQLITE3=" .. sqlite3.program)
         end
         if package:config("curl") and (package:version():le("9.4")) then
             io.replace("src/lib_proj.cmake", "${CURL_LIBRARIES}", "CURL::libcurl", {plain = true})
