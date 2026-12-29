@@ -36,6 +36,8 @@ package("folly")
     add_patches(">=2026.12.28", path.join(os.scriptdir(), "patches", "2026.12.28", "pkgconfig.patch"), "ea504caabc83d8ac0aadaaf5109398bd1ef42d580c2eb388fd208de6bdd9400b")
     add_patches(">=2026.12.28", path.join(os.scriptdir(), "patches", "2026.12.28", "msvc.patch"), "34f89a10ab4960f1cbf94a2ac6ada5533cfe1aaaac703206e0b68f37008d59f0")
     add_patches(">=2026.12.28", path.join(os.scriptdir(), "patches", "2026.12.28", "macos.patch"), "7de5abd4a9a03c28d1633b35f36bdd72af1a7200318a099eddeab260daac19c9")
+    -- folly still relies on <fmt/core.h> including <fmt/format.h> with fmt 12.2
+    add_patches(">=2026.12.28", path.join(os.scriptdir(), "patches", "2026.12.28", "fmt12.patch"), "e74b995032d99e34bcadd8780acbf1d4daddb6e11dae9787408a47ce3a6f05b4")
 
     if is_plat("windows") then
         add_configs("shared", {description = "Build shared library.", default = false, type = "boolean", readonly = true})
@@ -67,7 +69,7 @@ package("folly")
         if package:version() and package:version():lt("2026.12.28") then
             package:add("deps", "fmt <11")
         else
-            package:add("deps", "fmt >=12 <12.2")
+            package:add("deps", "fmt >=12")
         end
         if package:config("lzma") then
             package:add("deps", "xz")

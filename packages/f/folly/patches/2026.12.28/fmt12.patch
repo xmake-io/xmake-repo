@@ -1,0 +1,16 @@
+diff --git a/cmake/FollyCompilerUnix.cmake b/cmake/FollyCompilerUnix.cmake
+--- a/cmake/FollyCompilerUnix.cmake
++++ b/cmake/FollyCompilerUnix.cmake
+@@ -21,3 +21,4 @@
+ function (apply_folly_compile_options_to_target THETARGET)
+   target_compile_definitions(${THETARGET} PRIVATE _REENTRANT _GNU_SOURCE)
++  target_compile_definitions(${THETARGET} PRIVATE FMT_DEPRECATED_HEAVY_CORE)
+   target_compile_options(
+diff --git a/cmake/FollyCompilerMSVC.cmake b/cmake/FollyCompilerMSVC.cmake
+--- a/cmake/FollyCompilerMSVC.cmake
++++ b/cmake/FollyCompilerMSVC.cmake
+@@ -148,3 +148,4 @@
+ function (apply_folly_compile_options_to_target THETARGET)
+   # The general options passed:
++  target_compile_definitions(${THETARGET} PRIVATE FMT_DEPRECATED_HEAVY_CORE)
+   target_compile_options(
