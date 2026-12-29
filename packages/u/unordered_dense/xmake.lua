@@ -6,6 +6,7 @@ package("unordered_dense")
 
     add_urls("https://github.com/martinus/unordered_dense/archive/refs/tags/$(version).tar.gz",
              "https://github.com/martinus/unordered_dense.git")
+    add_versions("v5.5.0", "12ce4229a1efd4cac2c542ad85c3d67b611bfdbdee7a66be289ca688d94d734f")
     add_versions("v5.4.0", "76748ef4b3386fa6df5afc3433984bcc37582de7bced8ffbf5f6de04252efb98")
     add_versions("v5.3.3", "862605ef21424c6c92881aac4cf8f09c3abd91c80588446c83892583228eca67")
     add_versions("v1.1.0", "b47d8590afdc32b306272a6bcb15d5464462f3cd3d44653648924a1e10d1e78c")
