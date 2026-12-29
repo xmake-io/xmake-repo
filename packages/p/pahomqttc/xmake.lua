@@ -6,6 +6,7 @@ package("pahomqttc")
     add_urls("https://github.com/eclipse/paho.mqtt.c/archive/refs/tags/$(version).zip",
              "https://github.com/eclipse/paho.mqtt.c.git")
 
+    add_versions("v1.3.17", "86f158f835d44e2a443c0f4e4f33c3fc35da59dd3a4c7c62d9b6d9e7bad4f6f9")
     add_versions("v1.3.16", "dfecd4d29b164db267dc642d35fb1590c96edb88157992260948cbd7d8de41b0")
     add_versions("v1.3.15", "d64ea8d1c4ea10c76a7553fedb7de60c60c05a655c4dae1580bb1ff902bd85b9")
     add_versions("v1.3.14", "ad67f3920b4dc618867c573626f6dbddc213d3f759abbdb9d785f7f85d086e41")
