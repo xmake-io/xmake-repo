@@ -27,11 +27,14 @@ package("folly")
     add_versions("2024.07.15", "cbdd4400999c86d7ba271fdf3c15485ec5e250302aa98aebbca6f7e5715e6d8a")
     add_versions("2024.10.07", "8702d7b82d8bde1bebe9ecb50f0e3d4db73a7e128f5d809ac75f69a52c346205")
     add_versions("2025.07.28", "8e17288f651f1637d2a58a818acd7569532b44bacb72e80bd8b597fa56a81bd2")
+    add_versions("2026.12.28", "c4ed00007fd0c3fb5c86f89e93e6d5fcce5f83c43477b7aa80f94fa5dfee2525")
 
     add_patches("<=2022.08.29", path.join(os.scriptdir(), "patches", "2021.06.28", "reorder.patch"), "9a6bf283881580474040cfc7a8e89d461d68b89bae5583d89fff0a3198739980")
     add_patches("<=2022.08.29", path.join(os.scriptdir(), "patches", "2021.06.28", "regex.patch"), "6a77ade9f48dd9966d3f7154e66ca8a5c030ae2b6d335cbe3315784aefd8f495")
     add_patches("<=2025.07.28", path.join(os.scriptdir(), "patches", "2023.11.20", "pkgconfig.patch"), "6838623d453418569853f62ad97c729e802a120c13d804aabba6d6455997e674")
     add_patches("<=2025.07.28", path.join(os.scriptdir(), "patches", "2023.11.20", "msvc.patch"), "1ee01c75528bd42736541022af461e44af3031c01d62c9342006f0abc0f44f2d")
+    add_patches(">=2026.12.28", path.join(os.scriptdir(), "patches", "2026.12.28", "pkgconfig.patch"), "4c7780b8283a29c1a8ab1ec15f984ae895f066adaa962939c9bc1c727ae7ab0e")
+    add_patches(">=2026.12.28", path.join(os.scriptdir(), "patches", "2026.12.28", "msvc.patch"), "34f89a10ab4960f1cbf94a2ac6ada5533cfe1aaaac703206e0b68f37008d59f0")
 
     if is_plat("windows") then
         add_configs("shared", {description = "Build shared library.", default = false, type = "boolean", readonly = true})
@@ -55,6 +58,11 @@ package("folly")
     end
 
     on_load(function (package)
+        if not package:version() or package:version():ge("2026.12.28") then
+            package:add("languages", "c++20")
+        else
+            package:add("languages", "c++17")
+        end
         if package:config("lzma") then
             package:add("deps", "xz")
         end
@@ -75,7 +83,7 @@ package("folly")
                          "-DCMAKE_DISABLE_FIND_PACKAGE_LibURCU=ON",
                          "-DLIBURCU_FOUND=OFF",
                          "-DBOOST_LINK_STATIC=ON",
-                         "-DCMAKE_CXX_STANDARD=17"}
+                         "-DCMAKE_CXX_STANDARD=" .. package:get("languages"):match("c%+%+(%d+)")}
         table.insert(configs, "-DCMAKE_BUILD_TYPE=" .. (package:debug() and "Debug" or "Release"))
         table.insert(configs, "-DBUILD_SHARED_LIBS=" .. (package:config("shared") and "ON" or "OFF"))
         if package:is_plat("windows") then
@@ -91,16 +99,20 @@ package("folly")
                 folly::CpuId id;
                 assert(folly::kIsArchAmd64 == id.mmx());
             }
-        ]]}, {configs = {languages = "c++17"}, includes = "folly/CpuId.h"}))
+        ]]}, {configs = {languages = package:get("languages")}, includes = "folly/CpuId.h"}))
     end)
 
     on_test("linux", function (package)
+        local io_includedir = "folly/io/async"
+        if package:version() and package:version():lt("2026.12.28") then
+            io_includedir = "folly/experimental/io"
+        end
         if package:config("libaio") then
             assert(package:check_cxxsnippets({test = [[
                 void test() {
                     folly::AsyncIOOp asyncIOOp;
                 }
-            ]]}, {configs = {languages = "c++17"}, includes = "folly/experimental/io/AsyncIO.h"}))
+            ]]}, {configs = {languages = package:get("languages")}, includes = io_includedir .. "/AsyncIO.h"}))
         end
 
         if package:config("liburing") then
@@ -108,6 +120,6 @@ package("folly")
                 void test() {
                     folly::IoUringOp ioUringOp;
                 }
-            ]]}, {configs = {languages = "c++17"}, includes = "folly/experimental/io/IoUring.h"}))
+            ]]}, {configs = {languages = package:get("languages")}, includes = io_includedir .. "/IoUring.h"}))
         end
     end)
