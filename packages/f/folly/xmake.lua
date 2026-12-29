@@ -67,7 +67,7 @@ package("folly")
         if package:version() and package:version():lt("2026.12.28") then
             package:add("deps", "fmt <11")
         else
-            package:add("deps", "fmt >=11 <12")
+            package:add("deps", "fmt >=12 <12.2")
         end
         if package:config("lzma") then
             package:add("deps", "xz")
