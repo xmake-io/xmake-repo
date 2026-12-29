@@ -7,6 +7,7 @@ package("meson")
     add_urls("https://github.com/mesonbuild/meson/releases/download/$(version)/meson-$(version).tar.gz",
              "https://github.com/mesonbuild/meson.git")
 
+    add_versions("1.13.1", "5d9174368bcbd90902a8283311ac28f8d8a4aca7e0a01a8da4d547917add3cf2")
     add_versions("1.12.1", "ab0a6ca09f8ef70c564c8241fb5a23957886a0b53fb58412b5e07eaf07dba743")
     add_versions("1.12.0", "88afe0c20e52030218924ac37d0c81c59b4b5f3ae3752c8c6d7470c7d365886c")
     add_versions("1.11.1", "6788ae299979643f8d841bcaf64352558436cae45a0355148a3aeeccf7913866")
