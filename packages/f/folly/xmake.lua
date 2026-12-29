@@ -40,6 +40,7 @@ package("folly")
     add_patches(">=2026.12.28", path.join(os.scriptdir(), "patches", "2026.12.28", "fmt12.patch"), "e74b995032d99e34bcadd8780acbf1d4daddb6e11dae9787408a47ce3a6f05b4")
 
     if is_plat("windows") then
+        set_policy("platform.longpaths", true)
         add_configs("shared", {description = "Build shared library.", default = false, type = "boolean", readonly = true})
     end
 
