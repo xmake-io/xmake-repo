@@ -52,7 +52,7 @@ package("cpp-httplib")
     add_versions("v0.8.5", "b353f3e7c124a08940d9425aeb7206183fa29857a8f720c162f8fd820cc18f0e")
 
     add_patches("v0.73.0", "patches/v0.43.2/fix-mingw.diff", "953945c4377edf171193564ed499126b8acc675061a2a89d204c7c8f4d9d4f3c")
-    add_patches("v0.73.0", "patches/v0.73.0/fix-mingw-canonicalize-path.diff", "b193897a405c43438912d18df03a7f3f78115ded4045b6743f081a732321bda4")
+    add_patches("v0.73.0", "patches/v0.73.0/fix-mingw-canonicalize-path.diff", "57658c7b29f4a504d614126f9441161fcf607b435a939910d2e655c002a2e5da")
     add_patches(">=0.43.2", "patches/v0.43.2/fix-mingw.diff", "953945c4377edf171193564ed499126b8acc675061a2a89d204c7c8f4d9d4f3c")
     add_patches(">=0.28.0 <0.43.2", "patches/v0.23.1/fix-mingw.diff", "d2d8a4c16de3a00d9872526a187257c7ad344eba2a9f109d10b58eadce1c4059")
     add_patches("v0.26.0", "patches/v0.26.0/fix-mingw.diff", "f7b704e86abd8fd04217056e3ffb01427185e0bae72999246a3b8d13ba23c56a")
