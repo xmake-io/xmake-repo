@@ -6,6 +6,7 @@ package("librats")
     set_urls("https://github.com/DEgITx/librats/archive/refs/tags/$(version).tar.gz",
              "https://github.com/DEgITx/librats.git")
 
+    add_versions("4.0.1", "a0ef927a9b5ea06baf0f2307262ae2d2345464891d41a0af179ff25388d76771")
     add_versions("1.0.2", "37a82bb4fe1567ed6d28a9814a50ea952d7b50a8b22368164e9d15d72dc10a24")
     add_versions("0.8.0", "6223839f884eea16ed10128e0b88bc96374397cce3f24e5ee35324a0e2c4d3c7")
     add_versions("0.5.4", "1abf6aca56add96311a7e99490bc966180e2e919b4a8a581f0c068aed7eff91d")
