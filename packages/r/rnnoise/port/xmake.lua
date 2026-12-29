@@ -22,7 +22,7 @@ target("rnnoise")
     add_defines("RNNOISE_BUILD", "DISABLE_DEBUG_FLOAT")
 
     if is_plat("windows", "mingw") and is_kind("shared") then
-        add_defines("DLL_EXPORT")
+        add_defines("WIN32", "DLL_EXPORT")
     end
 
     if has_config("x86_rtcd") and is_arch("i386", "x86", "x64", "x86_64") then
