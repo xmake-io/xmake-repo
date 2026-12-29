@@ -6,6 +6,7 @@ package("botan")
     set_urls("https://github.com/randombit/botan/archive/refs/tags/$(version).tar.gz",
              "https://github.com/randombit/botan.git")
 
+    add_versions("3.14.1", "d1046b8f5b18b80197cd1d62cf66743edfc0a54ab91bf8e5d916a99212ffc5e0")
     add_versions("3.14.0", "1c129721621920ffa33b8e150090dd32b850463b98f5b0e034d7ae17c5813669")
     add_versions("3.13.0", "9fbff1cd4fe7caff9bc146304dabf551e05a8beefdf03062b63d02cbb61f2e22")
     add_versions("3.12.0", "cf152f47723876a7b8544925fc37183089933b95b9b30f41e79ab2f263ab7995")
