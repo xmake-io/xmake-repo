@@ -1,0 +1,343 @@
+From 510f0971d1644076f74cf39011bbbc23c14255b3 Mon Sep 17 00:00:00 2001
+From: Vincent Lefevre <vincent@vinc17.net>
+Date: Thu, 6 Mar 2025 01:34:28 +0100
+Subject: [PATCH] Portability: clean up support for binary128 (a.k.a.
+ float128).
+
+This fixes a configure failure with Clang and glibc 2.41:
+  https://bugs.gentoo.org/949962
+  https://sourceware.org/bugzilla/show_bug.cgi?id=32750
+  https://sympa.inria.fr/sympa/arc/mpfr/2025-02/msg00025.html
+  https://sympa.inria.fr/sympa/arc/mpfr/2025-03/msg00001.html
+
+The issue is the following: in its configure script, GNU MPFR first
+tests whether _Float128 is supported (without header inclusions);
+if it isn't, MPFR then tests whether __float128 is supported, and
+in such a case, it defines _Float128 as __float128 with
+
+  AC_DEFINE([_Float128],[__float128],[__float128 fallback])
+
+As Clang supports __float128 but not _Float128 (at least on x86_64,
+up to version 19), this fallback is selected. But glibc 2.41 has a
+similar fallback, with a typedef:
+
+  typedef __float128 _Float128;
+
+With the MPFR _Float128 macro defined as __float128, as soon as some
+header such as <stdio.h> is included, this yields
+
+  typedef __float128 __float128;
+
+which is incorrect. This first occurs in the
+
+  AC_MSG_CHECKING(for GMP_NUMB_BITS and sizeof(mp_limb_t) consistency)
+  [...]
+
+configure test (in configure.ac), hence the failure of this test and
+the configure script.
+
+As an attempt to avoid such an issue with header inclusion, a solution
+should be to include the common headers in every configure test.
+
+But since _Float128 is a reserved identifier, we must avoid defining
+it as a macro (a typedef would also be incorrect). This is done here,
+by defining a mpfr_float128 macro instead. In the public mpfr.h header
+file, if the user has defined MPFR_WANT_FLOAT128: mpfr_float128 will
+be defined as _Float128 by default (thus this will not change the API),
+but if _Float128 is not supported, the user should define mpfr_float128
+as __float128 (or an equivalent type that is supported).
+
+* acinclude.m4: changed _Float128 to mpfr_float128 in AC_DEFINE.
+* configure.ac: updated a comment about _Float128.
+* doc/README.dev: update about MPFR_WANT_FLOAT128 and _Float128.
+* doc/mpfr.texi: in "Nomenclature and Types", added a paragraph about
+  binary128 support and the mpfr_float128 macro; update concerning the
+  functions related to binary128 (in particular, in the prototypes,
+  changed _Float128 to mpfr_float128).
+* src/mpfr.h: under "#ifdef MPFR_WANT_FLOAT128", define mpfr_float128
+  as _Float128 if not defined yet; in the prototypes, changed
+  _Float128 to mpfr_float128.
+* src/get_float128.c, src/set_float128.c, tests/tset_float128.c:
+  changed _Float128 to mpfr_float128; updated comments.
+* tests/tversion.c: for "float128 = yes", also output the actual type.
+
+(cherry picked from commit c37c9d599b9aced92e182507bf223440bbc9a9f1)
+---
+Backport for MPFR 4.1.0 and 4.2.0. Documentation files are omitted.
+The first hunks in get_float128.c and set_float128.c use one line of
+context because the release copyright years differ.
+Upstream: https://gitlab.inria.fr/mpfr/mpfr/-/commit/510f0971d1644076f74cf39011bbbc23c14255b3
+
+ acinclude.m4          | 11 +++++++----
+ configure.ac          |  2 +-
+ src/get_float128.c    | 17 ++++++++++-------
+ src/mpfr.h            | 10 ++++++++--
+ src/set_float128.c    | 15 +++++++++------
+ tests/tset_float128.c |  8 ++++----
+ tests/tversion.c      |  8 +++++++-
+ 7 files changed, 46 insertions(+), 25 deletions(-)
+
+diff --git a/acinclude.m4 b/acinclude.m4
+index 314794e5747e..4143bd998e56 100644
+--- a/acinclude.m4
++++ b/acinclude.m4
+@@ -780,8 +780,11 @@ fi
+ # End of decimal float checks
+ 
+ dnl Check if _Float128 or __float128 is available. We also require the
+-dnl compiler to support hex constants with the f128 or q suffix (this
+-dnl prevents the _Float128 support with GCC's -std=c90, but who cares?).
++dnl compiler to support hex constants with the f128 or q suffix respectively.
++dnl If _Float128 is supported, then the mpfr_float128 macro should be
++dnl defined as this type. We do not define it here because this will be
++dnl done in mpfr.h, and not defining it here is the only way to ensure
++dnl that under "make check", mpfr.h really defines it.
+ dnl Note: We use AC_LINK_IFELSE instead of AC_COMPILE_IFELSE since an
+ dnl error may occur only at link time, such as under NetBSD:
+ dnl   https://mail-index.netbsd.org/pkgsrc-users/2018/02/02/msg026220.html
+@@ -808,8 +811,8 @@ return x == 0;
+ ]])],
+           [AC_MSG_RESULT(yes)
+            AC_DEFINE([MPFR_WANT_FLOAT128],2,
+-                     [Build float128 functions with float128 fallback])
+-           AC_DEFINE([_Float128],[__float128],[__float128 fallback])],
++                     [Build float128 functions with __float128 fallback])
++           AC_DEFINE([mpfr_float128],[__float128],[__float128 fallback])],
+           [AC_MSG_RESULT(no)
+            if test "$enable_float128" = yes; then
+               AC_MSG_ERROR(
+diff --git a/configure.ac b/configure.ac
+index 946ea21e2033..c0e9d8149f79 100644
+--- a/configure.ac
++++ b/configure.ac
+@@ -276,7 +276,7 @@ AC_ARG_ENABLE(decimal-float,
+ 
+ dnl Warning! Not to be confused with _Decimal128. Thus it is better
+ dnl to say binary128 in the description. It can correspond to either
+-dnl _Float128 (ISO/IEC TS 18661) or __float128 (old type name).
++dnl _Float128 (ISO C23) or __float128 (old type name).
+ AC_ARG_ENABLE(float128,
+    [  --disable-float128      explicitly disable binary128 support
+   --enable-float128       build conversion functions from/to binary128
+diff --git a/src/get_float128.c b/src/get_float128.c
+index 93b697768841..711f01a68023 100644
+--- a/src/get_float128.c
++++ b/src/get_float128.c
+@@ -1,3 +1,3 @@
+ /* mpfr_get_float128 -- convert a multiple precision floating-point
+-                        number to a _Float128 number
++                        number to a binary128 (a.k.a. float128) number
+ 
+@@ -24,17 +24,20 @@ If not, see <https://www.gnu.org/licenses/>. */
+ 
+ #ifdef MPFR_WANT_FLOAT128
+ 
++/* Note: mpfr_get_float128 is a macro defined as the actual binary128 type:
++   either _Float128 or __float128. */
++
+ /* generic code */
+-_Float128
++mpfr_float128
+ mpfr_get_float128 (mpfr_srcptr x, mpfr_rnd_t rnd_mode)
+ {
+ 
+   if (MPFR_UNLIKELY (MPFR_IS_SINGULAR (x)))
+-    return (_Float128) mpfr_get_d (x, rnd_mode);
++    return (mpfr_float128) mpfr_get_d (x, rnd_mode);
+   else /* now x is a normal non-zero number */
+     {
+-      _Float128 r; /* result */
+-      _Float128 m;
++      mpfr_float128 r; /* result */
++      mpfr_float128 m;
+       mpfr_exp_t e;  /* exponent of x (before rounding) */
+       mpfr_exp_t sh; /* exponent shift, so that x/2^sh is in the double range */
+       const int emin = -16381;
+@@ -61,7 +64,7 @@ mpfr_get_float128 (mpfr_srcptr x, mpfr_rnd_t rnd_mode)
+ 
+           MPFR_SAVE_EXPO_MARK (expo);
+ 
+-          /* First round x to the target _Float128 precision, taking the
++          /* First round x to the target binary128 precision, taking the
+              reduced precision of the subnormals into account, so that all
+              subsequent operations are exact (this avoids double rounding
+              problems). */
+@@ -82,7 +85,7 @@ mpfr_get_float128 (mpfr_srcptr x, mpfr_rnd_t rnd_mode)
+                  always work if GMP_NUMB_BITS > IEEE_FLOAT128_MANT_DIG.
+                  MPFR_LIMB_HIGHBIT has the advantage to fit on 1 bit. */
+               r += yp[i];
+-              r *= 1 / (2 * (_Float128) MPFR_LIMB_HIGHBIT);
++              r *= 1 / (2 * (mpfr_float128) MPFR_LIMB_HIGHBIT);
+             }
+ 
+           mpfr_clear (y);
+diff --git a/src/mpfr.h b/src/mpfr.h
+index 3b248d9dfec3..febd278f81f1 100644
+--- a/src/mpfr.h
++++ b/src/mpfr.h
+@@ -475,8 +475,14 @@ __MPFR_DECLSPEC int mpfr_set_decimal128 (mpfr_ptr, _Decimal128, mpfr_rnd_t);
+ #endif
+ __MPFR_DECLSPEC int mpfr_set_ld (mpfr_ptr, long double, mpfr_rnd_t);
+ #ifdef MPFR_WANT_FLOAT128
+-__MPFR_DECLSPEC int mpfr_set_float128 (mpfr_ptr, _Float128, mpfr_rnd_t);
+-__MPFR_DECLSPEC _Float128 mpfr_get_float128 (mpfr_srcptr, mpfr_rnd_t);
++/* The user is free to define mpfr_float128 as another equivalent type,
++   such as __float128 if this one is supported by the current compiler
++   but _Float128 isn't. */
++# ifndef mpfr_float128
++#  define mpfr_float128 _Float128
++# endif
++__MPFR_DECLSPEC int mpfr_set_float128 (mpfr_ptr, mpfr_float128, mpfr_rnd_t);
++__MPFR_DECLSPEC mpfr_float128 mpfr_get_float128 (mpfr_srcptr, mpfr_rnd_t);
+ #endif
+ __MPFR_DECLSPEC int mpfr_set_z (mpfr_ptr, mpz_srcptr, mpfr_rnd_t);
+ __MPFR_DECLSPEC int mpfr_set_z_2exp (mpfr_ptr, mpz_srcptr, mpfr_exp_t,
+diff --git a/src/set_float128.c b/src/set_float128.c
+index 36e4667f4cde..2a35932b5d10 100644
+--- a/src/set_float128.c
++++ b/src/set_float128.c
+@@ -1,2 +1,2 @@
+-/* mpfr_set_float128 -- convert a machine _Float128 number to
++/* mpfr_set_float128 -- convert a binary128 (a.k.a. float128) number to
+                         a multiple precision floating-point number
+@@ -25,8 +25,11 @@ If not, see <https://www.gnu.org/licenses/>. */
+ 
+ #ifdef MPFR_WANT_FLOAT128
+ 
++/* Note: mpfr_get_float128 is a macro defined as the actual binary128 type:
++   either _Float128 or __float128. */
++
+ #if MPFR_WANT_FLOAT128 == 1
+-/* _Float128 type from ISO/IEC TS 18661 */
++/* _Float128 type from ISO C23 */
+ # define MPFR_FLOAT128_MAX 0x1.ffffffffffffffffffffffffffffp+16383f128
+ #elif MPFR_WANT_FLOAT128 == 2
+ /* __float128 type (GNU C extension) */
+@@ -36,12 +39,12 @@ If not, see <https://www.gnu.org/licenses/>. */
+ #endif
+ 
+ int
+-mpfr_set_float128 (mpfr_ptr r, _Float128 d, mpfr_rnd_t rnd_mode)
++mpfr_set_float128 (mpfr_ptr r, mpfr_float128 d, mpfr_rnd_t rnd_mode)
+ {
+   mpfr_t t;
+   mp_limb_t *tp;
+   int inexact, shift_exp, neg, e, i;
+-  _Float128 p[14], q[14];
++  mpfr_float128 p[14], q[14];
+   MPFR_SAVE_EXPO_DECL (expo);
+ 
+   /* Check for NaN */
+@@ -65,7 +68,7 @@ mpfr_set_float128 (mpfr_ptr r, _Float128 d, mpfr_rnd_t rnd_mode)
+       return 0;
+     }
+   /* Check for ZERO */
+-  else if (MPFR_UNLIKELY (d == (_Float128) 0.0))
++  else if (MPFR_UNLIKELY (d == (mpfr_float128) 0.0))
+     return mpfr_set_d (r, (double) d, rnd_mode);
+ 
+   shift_exp = 0; /* invariant: remainder to deal with is d*2^shift_exp */
+@@ -128,7 +131,7 @@ mpfr_set_float128 (mpfr_ptr r, _Float128 d, mpfr_rnd_t rnd_mode)
+ 
+   for (i = MPFR_LAST_LIMB (t); i >= 0; i--)
+     {
+-      d *= 2 * (_Float128) MPFR_LIMB_HIGHBIT;
++      d *= 2 * (mpfr_float128) MPFR_LIMB_HIGHBIT;
+       tp[i] = (mp_limb_t) d;
+       d -= tp[i];
+     }
+diff --git a/tests/tset_float128.c b/tests/tset_float128.c
+index 910ed5d1d97b..d823de98d2b0 100644
+--- a/tests/tset_float128.c
++++ b/tests/tset_float128.c
+@@ -32,7 +32,7 @@ If not, see <https://www.gnu.org/licenses/>. */
+ static void
+ check_special (void)
+ {
+-  _Float128 f;
++  mpfr_float128 f;
+   mpfr_t x;
+ 
+   mpfr_init2 (x, 113);
+@@ -161,7 +161,7 @@ static void
+ check_large (void)
+ {
+   mpfr_exp_t emin, emax;
+-  _Float128 f, e;
++  mpfr_float128 f, e;
+   int i;
+   mpfr_t x, y;
+   int r;
+@@ -176,7 +176,7 @@ check_large (void)
+   /* check with the largest float128 number 2^16384*(1-2^(-113)) */
+   for (f = 1.0, i = 0; i < 113; i++)
+     f = f + f;
+-  f = f - (_Float128) 1.0;
++  f = f - (mpfr_float128) 1.0;
+   mpfr_set_ui (y, 1, MPFR_RNDN);
+   mpfr_mul_2ui (y, y, 113, MPFR_RNDN);
+   mpfr_sub_ui (y, y, 1, MPFR_RNDN);
+@@ -257,7 +257,7 @@ check_small (void)
+ {
+   int t[5] = { 1, 2, 17, 111, 112 };
+   mpfr_exp_t emin;
+-  _Float128 e, f;
++  mpfr_float128 e, f;
+   int i, j, neg, inex, r;
+   mpfr_t w, x, y, z;
+ 
+diff --git a/tests/tversion.c b/tests/tversion.c
+index 02bfa264f579..57a3efa128f6 100644
+--- a/tests/tversion.c
++++ b/tests/tversion.c
+@@ -308,10 +308,16 @@ main (void)
+       err = 1;
+     }
+ 
++#ifdef MPFR_WANT_FLOAT128
++# define MPFR_F128 "yes (" MAKE_STR(mpfr_float128) ")"
++#else
++# define MPFR_F128 "no"
++#endif
++
+   (printf) ("[tversion] TLS = %s, float128 = %s, decimal = %s,"
+             " GMP internals = %s\n",
+             mpfr_buildopt_tls_p () ? "yes" : "no",
+-            mpfr_buildopt_float128_p () ? "yes" : "no",
++            MPFR_F128,
+             mpfr_buildopt_decimal_p () ? "yes"
+ #if defined(DECIMAL_BID_FORMAT)
+             " (BID)"
+
+From 023f69526ff7ef6d6bcf9c00338a56abbbad1176 Mon Sep 17 00:00:00 2001
+From: Vincent Lefevre <vincent@vinc17.net>
+Date: Fri, 7 Mar 2025 11:34:49 +0100
+Subject: [PATCH] [acinclude.m4] Clean up support for binary128 (correction).
+
+commit c37c9d599b9aced92e182507bf223440bbc9a9f1 was incomplete.
+
+We also need to get rid of the "#define _Float128 __float128" in
+the configure test (but this one does not affect Clang).
+
+(cherry picked from commit d39580c3462d4f6b7b2f04dafbe18cdb0928d6ac)
+---
+ acinclude.m4 | 6 ++----
+ 1 file changed, 2 insertions(+), 4 deletions(-)
+
+diff --git a/acinclude.m4 b/acinclude.m4
+index 4143bd998e56..b9133cad4386 100644
+--- a/acinclude.m4
++++ b/acinclude.m4
+@@ -803,10 +803,8 @@ return x == 0;
+       [AC_MSG_RESULT(no)
+        AC_MSG_CHECKING(if __float128 can be used as a fallback)
+ dnl Use the q suffix in this case.
+-       AC_LINK_IFELSE([AC_LANG_PROGRAM([[
+-#define _Float128 __float128
+-]], [[
+-volatile _Float128 x = 0x1.fp+16383q;
++       AC_LINK_IFELSE([AC_LANG_PROGRAM([[]], [[
++volatile __float128 x = 0x1.fp+16383q;
+ return x == 0;
+ ]])],
+           [AC_MSG_RESULT(yes)
