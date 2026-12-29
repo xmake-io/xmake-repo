@@ -145,6 +145,9 @@ function main(...)
     for _, addonname in ipairs(addons) do
         _test_addon(argv, addonname)
     end
+
+    -- restore the repository root, the package tests run after the addon tests
+    os.cd(repodir)
 end
 
 return main
