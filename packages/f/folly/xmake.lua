@@ -33,8 +33,9 @@ package("folly")
     add_patches("<=2022.08.29", path.join(os.scriptdir(), "patches", "2021.06.28", "regex.patch"), "6a77ade9f48dd9966d3f7154e66ca8a5c030ae2b6d335cbe3315784aefd8f495")
     add_patches("<=2025.07.28", path.join(os.scriptdir(), "patches", "2023.11.20", "pkgconfig.patch"), "6838623d453418569853f62ad97c729e802a120c13d804aabba6d6455997e674")
     add_patches("<=2025.07.28", path.join(os.scriptdir(), "patches", "2023.11.20", "msvc.patch"), "1ee01c75528bd42736541022af461e44af3031c01d62c9342006f0abc0f44f2d")
-    add_patches(">=2026.12.28", path.join(os.scriptdir(), "patches", "2026.12.28", "pkgconfig.patch"), "4c7780b8283a29c1a8ab1ec15f984ae895f066adaa962939c9bc1c727ae7ab0e")
+    add_patches(">=2026.12.28", path.join(os.scriptdir(), "patches", "2026.12.28", "pkgconfig.patch"), "ea504caabc83d8ac0aadaaf5109398bd1ef42d580c2eb388fd208de6bdd9400b")
     add_patches(">=2026.12.28", path.join(os.scriptdir(), "patches", "2026.12.28", "msvc.patch"), "34f89a10ab4960f1cbf94a2ac6ada5533cfe1aaaac703206e0b68f37008d59f0")
+    add_patches(">=2026.12.28", path.join(os.scriptdir(), "patches", "2026.12.28", "macos.patch"), "7de5abd4a9a03c28d1633b35f36bdd72af1a7200318a099eddeab260daac19c9")
 
     if is_plat("windows") then
         add_configs("shared", {description = "Build shared library.", default = false, type = "boolean", readonly = true})
@@ -48,7 +49,7 @@ package("folly")
     add_deps("cmake")
     add_deps("boost", {configs = {date_time = true, iostreams = true, context = true, filesystem = true, program_options = true, regex = true, system = true, thread = true}})
     add_deps("libevent", {configs = {openssl = true}})
-    add_deps("double-conversion", "fast_float", "gflags", "glog <0.7.0", "zlib", "fmt <11")
+    add_deps("double-conversion", "fast_float", "gflags", "glog <0.7.0", "zlib")
     add_deps("bzip2", "lz4", "zstd", {optional = true})
     if is_plat("linux") then
         add_syslinks("pthread")
@@ -62,6 +63,11 @@ package("folly")
             package:add("languages", "c++20")
         else
             package:add("languages", "c++17")
+        end
+        if package:version() and package:version():lt("2026.12.28") then
+            package:add("deps", "fmt <11")
+        else
+            package:add("deps", "fmt >=11 <12")
         end
         if package:config("lzma") then
             package:add("deps", "xz")

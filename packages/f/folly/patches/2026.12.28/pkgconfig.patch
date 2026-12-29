@@ -1,8 +1,7 @@
 diff --git a/CMakeLists.txt b/CMakeLists.txt
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
-@@ -487,14 +487,14 @@
-
+@@ -488,13 +488,13 @@
  file(
    GENERATE
 -  OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/libfolly.pc

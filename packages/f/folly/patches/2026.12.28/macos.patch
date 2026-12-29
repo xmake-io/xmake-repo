@@ -1,0 +1,48 @@
+diff --git a/folly/crypto/detail/CMakeLists.txt b/folly/crypto/detail/CMakeLists.txt
+index f833e85..ab4af72 100644
+--- a/folly/crypto/detail/CMakeLists.txt
++++ b/folly/crypto/detail/CMakeLists.txt
+@@ -57,6 +57,20 @@ if (IS_X86_64_ARCH)
+     PRIVATE
+       -mno-avx
+       -mno-avx2
+-      -mno-sse2
+   )
++  if (APPLE AND CMAKE_CXX_COMPILER_ID MATCHES "Clang")
++    # Apple SDK math.h declares _Float16 functions that require SSE2 on x86.
++    # Disable auto-vectorization without disabling the target feature.
++    target_compile_options(
++      folly_crypto_detail_math_operation_avx2_disable_obj
++      PRIVATE
++        -fno-vectorize
++        -fno-slp-vectorize
++    )
++  else ()
++    target_compile_options(
++      folly_crypto_detail_math_operation_avx2_disable_obj
++      PRIVATE -mno-sse2
++    )
++  endif ()
+ endif ()
+@@ -131,6 +145,20 @@ if (IS_X86_64_ARCH)
+     PRIVATE
+       -mno-avx
+       -mno-avx2
+-      -mno-sse2
+   )
++  if (APPLE AND CMAKE_CXX_COMPILER_ID MATCHES "Clang")
++    # Apple SDK math.h declares _Float16 functions that require SSE2 on x86.
++    # Disable auto-vectorization without disabling the target feature.
++    target_compile_options(
++      folly_crypto_detail_math_operation_sse2_disable_obj
++      PRIVATE
++        -fno-vectorize
++        -fno-slp-vectorize
++    )
++  else ()
++    target_compile_options(
++      folly_crypto_detail_math_operation_sse2_disable_obj
++      PRIVATE -mno-sse2
++    )
++  endif ()
+ endif ()
