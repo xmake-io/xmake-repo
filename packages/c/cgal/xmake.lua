@@ -5,6 +5,7 @@ package("cgal")
     set_license("LGPL-3.0")
 
     add_urls("https://github.com/CGAL/cgal/releases/download/v$(version)/CGAL-$(version)-library.zip")
+    add_versions("6.1.4", "cfeb01a0d6f59032829059044ad5b51640a480fac88c7eeb06bbef2ed0d94271")
     add_versions("6.1.3", "6c8e48e6ba0a6884b44491ce32b3aee3407ffc5c81a388f59dcb34d0c32f020b")
     add_versions("6.1.1", "6c5d68be1d28cbee3c3e05003746ec4791d0018c770b4276b9e6d69c3a0a355a")
     add_versions("6.1", "d129a47329e7811b31b7343901fdb7b64d029b0cce262405fbebacd11f9b00dd")
