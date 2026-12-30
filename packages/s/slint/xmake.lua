@@ -9,7 +9,7 @@ package("slint")
 
     add_deps("cmake", "rust >=1.95.0")
 
-    on_load("linux|native", "windows|native", "macosx|native", function (package)
+    on_load(function (package)
         package:add("includedirs", "include", "include/slint")
         package:add("links", "slint_cpp")
         package:add("linkdirs", "lib")
@@ -29,7 +29,7 @@ package("slint")
         import("package.tools.cmake").install(package, configs, {packagedeps = packagedeps})
     end)
 
-    on_test("linux|native", "windows|native", "macosx|native", function (package)
+    on_test(function (package)
         assert(package:check_cxxsnippets({test = [[
             void test() {
                 slint::SharedString text("Hello, Slint!");
