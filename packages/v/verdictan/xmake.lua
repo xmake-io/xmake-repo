@@ -1,5 +1,5 @@
 package("verdictan")
-    set_homepage("https://github.com/verdictan/sdk")
+    set_homepage("https://verdictan.com/docs/api/")
     set_description("C and C++ clients for the Verdictan gateway and control-plane API")
     set_license("MIT")
 
