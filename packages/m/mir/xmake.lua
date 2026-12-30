@@ -4,6 +4,7 @@ package("mir")
     set_license("MIT")
 
     set_urls("https://github.com/vnmakarov/mir/archive/refs/tags/$(version).zip")
+    add_versions("v1.1.0", "ef4660f98b139c95baec54a3de7c137b2d4e741ae07a931db1fc11dba638a03b")
     add_versions("v1.0.0", "08d27e8bd46ddded8567cb17dc384f817044ca0058285ecda22f8ce99ebd80ba")
 
     add_links("mir")
