@@ -22,6 +22,9 @@ package("openmpi")
         add_syslinks("m", "pthread", "dl", "rt")
     elseif is_plat("macosx") then
         add_extsources("brew::open-mpi")
+        add_frameworks("CoreFoundation", "IOKit")
+    elseif is_plat("bsd") then
+        add_syslinks("m", "pthread", "dl", "execinfo", "util")
     end
 
     add_links("mpi", "open-pal", "prrte", "pmix", "hwloc", "event_pthreads", "event_core", "event_extra", "event")
@@ -69,7 +72,16 @@ package("openmpi")
         for _, configure in ipairs(os.files("3rd-party/hwloc*/configure")) do
             io.replace(configure, old, new, {plain = true})
         end
-        import("package.tools.autoconf").install(package, configs)
+        -- Fix GCC 16 always_inline failure in mca_part_persist_start (open-mpi/ompi#13756).
+        io.replace("ompi/mca/part/persist/part_persist.h",
+            "__opal_attribute_always_inline__ static inline int\nmca_part_persist_start",
+            "static inline int\nmca_part_persist_start", {plain = true})
+        local opt = {}
+        if package:is_plat("bsd") then
+            table.insert(configs, "MAKE=gmake")
+            opt.makeconfigs = {MAKE = "gmake"}
+        end
+        import("package.tools.autoconf").install(package, configs, opt)
     end)
 
     on_test(function (package)
