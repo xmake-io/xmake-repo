@@ -6,6 +6,7 @@ package("asbind20")
     add_urls("https://github.com/HenryAWE/asbind20/archive/refs/tags/$(version).tar.gz",
              "https://github.com/HenryAWE/asbind20.git")
 
+    add_versions("2.1.1", "24630f09dff7b5c067c28a3d11c1f7b8446a49d5a5b9b2235264a24b66c33527")
     add_versions("1.8.0", "cbc4b68cfbd39c96225d2f1509d0f842678b98b0cafa682daef24dc773e5bbc9")
     add_versions("1.7.1", "076afaa81eb880440c8c83df1a54cff04c72d5b0633dbe93776882bdc02348e6")
     add_versions("1.7.0", "43d0cbb0edb64b35f4a847cf16dbb41bd94d13d2cb7cdc4187de2e1d03869652")
