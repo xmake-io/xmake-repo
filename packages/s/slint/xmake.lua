@@ -7,7 +7,8 @@ package("slint")
              "https://github.com/slint-ui/slint.git")
     add_versions("1.19.1", "9c921f375de12fcf8647ddf076cf13af579b5cff61db5800e378cbedea9bff19")
 
-    add_deps("cmake", "rust >=1.95.0")
+    add_deps("cmake")
+    add_deps("rust >=1.95.0", {private = true})
 
     on_load(function (package)
         package:add("includedirs", "include", "include/slint")
@@ -31,7 +32,8 @@ package("slint")
         elseif package:is_plat("windows") then
             table.insert(configs, "-DCMAKE_RC_COMPILER=rc")
         end
-        import("package.tools.cmake").install(package, configs, {packagedeps = packagedeps})
+        local builddir = path.join(package:buildir(), package:plat() .. "_" .. package:arch())
+        import("package.tools.cmake").install(package, configs, {builddir = builddir, packagedeps = packagedeps})
     end)
 
     on_test(function (package)
