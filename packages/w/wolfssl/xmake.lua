@@ -48,9 +48,11 @@ package("wolfssl")
         table.insert(configs, "-DBUILD_SHARED_LIBS=" .. (package:config("shared") and "ON" or "OFF"))
         table.insert(configs, "-DWOLFSSL_EXPERIMENTAL=" .. (package:config("oqs") and "yes" or "no"))
 
+        -- wolfSSL's CMakeLists.txt spells these options WOLFSSL_OPENSSLEXTRA and WOLFSSL_OPENSSLALL
+        local cmake_names = {openssl_extra = "OPENSSLEXTRA", openssl_all = "OPENSSLALL"}
         for name, enabled in pairs(package:configs()) do
             if not package:extraconf("configs", name, "builtin") then
-                table.insert(configs, format("-DWOLFSSL_%s=%s", name:upper(), (enabled and "yes" or "no")))
+                table.insert(configs, format("-DWOLFSSL_%s=%s", cmake_names[name] or name:upper(), (enabled and "yes" or "no")))
             end
         end
 
