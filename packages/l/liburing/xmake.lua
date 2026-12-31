@@ -6,6 +6,7 @@ package("liburing")
     add_urls("https://github.com/axboe/liburing/archive/refs/tags/liburing-$(version).tar.gz",
              "https://github.com/axboe/liburing.git")
 
+    add_versions("2.16", "6120bdc3e5ee45ac05a55016355524c2532c3de9f62b945132b723ddf0d7604a")
     add_versions("2.15", "8d052f2622dcb3678cbaee5ff582a87572672a6c0a56533cdda5b65cb636120a")
     add_versions("2.14", "5f80964108981c6ad979c735f0b4877d5f49914c2a062f8e88282f26bf61de0c")
     add_versions("2.13", "618e34dbea408fc9e33d7c4babd746036dbdedf7fce2496b1178ced0f9b5b357")
