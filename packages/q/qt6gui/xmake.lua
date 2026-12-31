@@ -6,8 +6,8 @@ package("qt6gui")
         package:add("deps", "qt6core", {debug = package:is_debug(), version = package:version_str()})
         package:data_set("libname", "Gui")
 
-        if package:is_plat("linux") then 
-            package:add("deps", "freetype", "fontconfig", "libxkbcommon")
+        if package:is_plat("linux") then
+            package:add("deps", "freetype", "fontconfig", "libxkbcommon", {configs = {shared = true}})
         elseif package:is_plat("android") then
             package:data_set("syslinks", "GLESv2")
         elseif package:is_plat("iphoneos") then
