@@ -21,10 +21,12 @@ package("slint")
         elseif package:is_plat("macosx") then
             package:add("frameworks", "AppKit", "CoreFoundation", "CoreText", "Foundation")
             package:add("syslinks", "objc")
+        elseif package:is_plat("windows") then
+            package:add("syslinks", "ntdll", "ws2_32")
         end
     end)
 
-    on_install(function (package)
+    on_install("linux|native", "windows|native", "macosx|native", function (package)
         local configs = {"-DSLINT_BUILD_EXAMPLES=OFF", "-DSLINT_BUILD_TESTING=OFF"}
         local packagedeps = {}
         if package:is_plat("linux") then
