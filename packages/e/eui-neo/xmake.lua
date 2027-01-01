@@ -6,6 +6,7 @@ package("eui-neo")
     add_urls("https://github.com/sudoevolve/EUI-NEO/archive/refs/tags/$(version).tar.gz",
              "https://github.com/sudoevolve/EUI-NEO.git")
 
+    add_versions("v0.6.8", "ee68579f1246c15705bad298a309ba1d350841de025909acbcbd6d67a70e8156")
     add_versions("v0.6.0", "11d0725bcc6f16abbbea6052b58c6949008cf78ceaa1645002ba1b3abf9772a1")
     add_versions("v0.5.9", "370d1da706d94bbbb144fa1634e1d9796a8a1ffd58b696fbb801296aef15703d")
     add_versions("v0.5.8", "ca886cfb62bc05a849d2176bd6b30bbf2d0e14e1f866305ce622af6177548c8c")

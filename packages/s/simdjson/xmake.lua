@@ -5,6 +5,7 @@ package("simdjson")
 
     add_urls("https://github.com/simdjson/simdjson/archive/refs/tags/$(version).tar.gz",
              "https://github.com/simdjson/simdjson.git")
+    add_versions("v5.6.0", "c06a2f5a9d06affb1e6025203eb0b3fd7312ff7d69ab0cbd784cf1630a7b5c95")
     add_versions("v5.2.0", "499176afd4b32fbe6f65551ef573b880407280072e1c19e22df0b45da58cdf64")
     add_versions("v5.1.1", "d669fa399613c20bbf7705f057a72984331b223cd5e8d20666ef063dbf97f3e6")
     add_versions("v4.6.11", "61d948fc24f0d793829ad658058e7597d064988a89b4607ea02e401a82df98ff")

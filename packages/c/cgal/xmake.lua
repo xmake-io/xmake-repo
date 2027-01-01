@@ -5,6 +5,7 @@ package("cgal")
     set_license("LGPL-3.0")
 
     add_urls("https://github.com/CGAL/cgal/releases/download/v$(version)/CGAL-$(version)-library.zip")
+    add_versions("6.2.1", "db49ffa9d2c5a3386e0725983bf3478e3fd2ade43553f8fc3900e18554decd49")
     add_versions("6.1.3", "6c8e48e6ba0a6884b44491ce32b3aee3407ffc5c81a388f59dcb34d0c32f020b")
     add_versions("6.1.1", "6c5d68be1d28cbee3c3e05003746ec4791d0018c770b4276b9e6d69c3a0a355a")
     add_versions("6.1", "d129a47329e7811b31b7343901fdb7b64d029b0cce262405fbebacd11f9b00dd")
@@ -17,9 +18,12 @@ package("cgal")
     add_versions("5.4", "dbca692666866df5979ef14264570b85a00f21cb77a9f9420ec0823ce8fae473")
     add_versions("5.5.2", "77b17ba5d43fe844c0eca7fb7eff7d5687174b037290c390f1251ef44cc4909b")
 
+    -- Backport CGAL/cgal#9652 (fixes CGAL/cgal#9168) from 6.3-beta1.
+    add_patches(">=6.0 <=6.2.1", "patches/6.0/clang-cl-icx-fp.patch", "d73013abcb086467222d6af5609c7062eb926b7f653e86f5f9ee719cebdda26a")
+
     add_configs("header_only", {description = "Use header only version.", default = true, type = "boolean"})
     add_configs("gmp", {description = "Use gmp/mpfr.", default = is_plat("macosx", "linux"), type = "boolean"})
-    
+
     if is_plat("mingw") and is_subhost("msys") then
         add_extsources("pacman::cgal")
     elseif is_plat("linux") then
