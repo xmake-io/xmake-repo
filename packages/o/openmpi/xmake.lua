@@ -56,9 +56,15 @@ package("openmpi")
         for _, name in ipairs({"ucx", "ofi", "cuda", "zlib"}) do
             table.insert(configs, (package:config(name) and "--with-" or "--without-") .. name)
         end
-        -- Avoid auto-detecting host fabric/scheduler/GPU stacks by default.
-        for _, name in ipairs({"slurm", "pmi", "rocm", "knem", "xpmem", "hcoll", "ucc", "psm2", "portals4"}) do
+        -- Avoid auto-detecting host fabric/scheduler/GPU/system libraries by default.
+        for _, name in ipairs({"slurm", "pmi", "rocm", "knem", "xpmem", "hcoll", "ucc", "psm2", "portals4", "zlibng", "libnl"}) do
             table.insert(configs, "--without-" .. name)
+        end
+        for _, name in ipairs({"libudev", "libxml2", "pci", "opencl", "nvml", "rsmi", "levelzero", "gl", "cairo"}) do
+            table.insert(configs, "--disable-" .. name)
+        end
+        if not package:config("cuda") then
+            table.insert(configs, "--disable-cuda")
         end
         -- Bundled hwloc 2.7.1 treats "--with-rocm=no" as a directory path.
         local old = [[if test "x$with_rocm" != x -a "x$with_rocm" != xyes; then]]
