@@ -3,9 +3,10 @@ package("nzsl")
     set_description("NZSL is a shader language inspired by Rust and C++ which compiles to GLSL or SPIRV")
     set_license("MIT")
 
-    add_urls("https://github.com/NazaraEngine/ShaderLang/archive/refs/tags/$(version).tar.gz",
-             "https://github.com/NazaraEngine/ShaderLang.git")
+    add_urls("https://github.com/NazaraEngine/NZSL/archive/refs/tags/$(version).tar.gz",
+             "https://github.com/NazaraEngine/NZSL.git")
 
+    add_versions("v1.2.2", "bff8afdef5b0a7ce8fdccc31eec39f7ebd79f1d5fbd09f8a19ef104be4afd7f5")
     add_versions("v1.2.1", "fdfd4b0fa4fd8e930424ea79950120ed458c9e254e1c9eeaf757f7959dbf2c14")
     add_versions("v1.2.0", "11feef7f076fb015ddefce5cfb8818f42635710b419c5d17e575cc6e7ee3ba0d")
     add_versions("v1.1.6", "265a22a95a86b56a701e6b128571ad3f1fe53a314812e765871bda2e481080ee")
