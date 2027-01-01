@@ -6,6 +6,7 @@ package("libcbor")
     add_urls("https://github.com/pjk/libcbor/archive/refs/tags/$(version).tar.gz",
              "https://github.com/pjk/libcbor.git", {submodules = false})
 
+    add_versions("v0.15.2", "e11834e757f856d28a4a576611cf6fc3c8cdbcc8be0398900bebe700dbf17008")
     add_versions("v0.15.1", "c91d9ecbb5c85a019a0529350e5fc6c9b93375f39ae16b337059ca4fa520bc53")
     add_versions("v0.15.0", "c94145d3c22e67cff9a3325dc036b4545a49a42231553995be4947d52cf2ef57")
     add_versions("v0.14.0", "a8c1516e741562cf95aa4479c64916c3d4d2623e24fdc35e414e2320e7300aae")
