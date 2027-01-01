@@ -6,6 +6,7 @@ package("aws-crt-cpp")
     add_urls("https://github.com/awslabs/aws-crt-cpp/archive/refs/tags/$(version).tar.gz",
              "https://github.com/awslabs/aws-crt-cpp.git")
 
+    add_versions("v0.44.9", "ab8f5c784f604c0fe2c56322297f36d376bb3779e9f61e348f6ec5a0688129d2")
     add_versions("v0.44.7", "3e107a0a2769a8dc1a25219d5b4b504d10d5a38bdd4cc41f02c042b270a33642")
     add_versions("v0.44.6", "a6ce8e7c811a8df99f1c26093fe7a9e5bf8d07f91791c9d5c94eec8db23ceac6")
     add_versions("v0.44.2", "5d959527f1e91db1410627755fc9a2c9eb371346eb0a0a0a0debbed4bd316669")
