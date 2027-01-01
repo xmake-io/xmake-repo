@@ -6,6 +6,7 @@ package("quill")
     set_urls("https://github.com/odygrd/quill/archive/refs/tags/$(version).tar.gz",
              "https://github.com/odygrd/quill.git")
 
+    add_versions("v15.0.0", "8663c7447663e69f1c4625253824dd4d09d51e9bd2a5b6183c0bf673ad283896")
     add_versions("v14.1.0", "a3a429515db4735aa1b01e61ca7be8c22050e79e338f7470522c1806ef62eff6")
     add_versions("v14.0.0", "cc6b79c4e65328dbc36e7820a6f641e3121a447d6383863d2b4a2f6487837f04")
     add_versions("v13.1.0", "a08b93bafc7e712b28eb47e4a1ed9b60fc01ac7fad3ce269f1f100560a506a85")
@@ -45,7 +46,7 @@ package("quill")
         add_extsources("brew::quill")
     end
 
-    add_configs("fmt_external", {description = "Use external fmt library instead of bundled.(deprecated after v4)", default = false, type = "boolean"})
+    add_configs("fmt_external", {description = "Use external fmt library instead of bundled. (ignored by v4 to v14)", default = false, type = "boolean"})
     add_configs("noexcept", {description = "Build without exceptions with -fno-exceptions flag", default = false, type = "boolean"})
     if is_plat("mingw") then
         add_configs("shared", {description = "Build shared library.", default = false, type = "boolean", readonly = true})
@@ -60,6 +61,10 @@ package("quill")
     on_load(function (package)
         if package:version() and package:version():ge("4.0.0") then
             package:set("kind", "library", {headeronly = true})
+            if package:config("fmt_external") and package:version():ge("15.0.0") then
+                package:add("deps", "fmt 12.x")
+                package:add("defines", "QUILL_FMT_EXTERNAL")
+            end
         else
             if package:config("fmt_external") then
                 package:add("deps", "fmt")
