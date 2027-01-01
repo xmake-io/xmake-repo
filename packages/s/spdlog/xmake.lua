@@ -44,6 +44,8 @@ package("spdlog")
         add_configs("wchar",  {description = "Support wchar api.", default = false, type = "boolean"})
         add_configs("wchar_filenames",  {description = "Support wchar filenames.", default = false, type = "boolean"})
         add_configs("wchar_console",  {description = "Support wchar output to console.", default = false, type = "boolean"})
+    elseif is_plat("android") then
+        add_syslinks("log")
     elseif is_plat("linux", "bsd") then
         add_syslinks("pthread")
     end
@@ -119,7 +121,11 @@ package("spdlog")
     on_test(function (package)
         local version = package:version()
         local cpp_version = package:config("std_format") and "c++20" or "c++14"
-        if version and version:le("1.2.1") then
+        if package:is_plat("android") and (not version or version:ge("1.4.0")) then
+            assert(package:has_cxxfuncs("spdlog::android_logger_mt(\"test\")->info(\"\")", {
+                includes = {"spdlog/spdlog.h", "spdlog/sinks/android_sink.h"}, configs = {languages = cpp_version}
+            }))
+        elseif version and version:le("1.2.1") then
             assert(package:has_cxxfuncs("spdlog::get(\"default\")->info(\"\")", {includes = "spdlog/spdlog.h", configs = {languages = cpp_version}}))
         else
             if package:config("std_format") then
