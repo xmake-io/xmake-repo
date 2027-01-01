@@ -85,7 +85,6 @@ package("opencv")
 
     if on_check then
         on_check("windows|arm64", function (package)
-            import("core.base.semver")
             if package:version() and package:version():lt("4.10.0") then
                 raise("current opencv version does not support windows/arm64!")
             end
