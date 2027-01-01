@@ -19,6 +19,7 @@ package("vulkan-validationlayers")
             end
         end})
 
+        add_versions("1.4.363+0", "b2727789f4c4d83b7149e904768bbaf54e8236ec912691730a70e22aebcba419")
         add_versions("1.4.335+0", "73a44912edc44247d22509ff2222ef8823d42bd58b72273ca5eae8a1c6d3c7c5")
         add_versions("1.4.309+0", "6483ee30edcba3bb05e0ab3569dee632fd4532c190fef780e9ff038391c2edec")
         add_versions("1.3.290+0", "eb26b4bf1f031e57d1624c53d489279076b893b0383fddccc79de7ee2caaa128")
@@ -36,6 +37,7 @@ package("vulkan-validationlayers")
             return version:startswith("v") and version or prefix .. version:gsub("%+", ".")
         end})
 
+        add_versions("1.4.363+0", "36720627913a591ae8ffc0f24b3c04f98af65242c9b7215d1944a85ff5b70e00")
         add_versions("1.4.335+0", "464f754abdebef13c342e18861eab87be0ecc36cb1c257f6b2ddfa10afb8401a")
         add_versions("1.4.309+0", "56eb7b70c0ebf3e6b7def7723617a71bd01ca1497ab8dec542e1e4eadf6e07d7")
         add_versions("1.3.290+0", "59be2c0a5bdbfdbdebdcda48bd65ffa3b219f681c73a90fc683cd4708c1b79de")
@@ -50,7 +52,8 @@ package("vulkan-validationlayers")
 
         add_deps("cmake")
         add_deps("glslang", "spirv-headers", "spirv-tools")
-        
+        add_deps("python", {host = true})
+
         if is_plat("windows") then
             add_syslinks("Advapi32")
         end
