@@ -1,0 +1,50 @@
+diff --git a/tinyxml2.cpp b/tinyxml2.cpp
+--- a/tinyxml2.cpp
++++ b/tinyxml2.cpp
+@@ -24,3 +24,4 @@
+ #include "tinyxml2.h"
++#include <windows.h>
+
+ #include <new>		// yes, this one new style header, is in the Android SDK.
+@@ -2234,16 +2235,25 @@
+ }
+
+-static FILE* callfopen( const char* filepath, const char* mode )
++static FILE* callfopen( const char* filepath, const wchar_t* mode )
+ {
+     TIXMLASSERT( filepath );
+     TIXMLASSERT( mode );
++    const int length = MultiByteToWideChar( CP_UTF8, MB_ERR_INVALID_CHARS, filepath, -1, 0, 0 );
++    if ( !length ) {
++        return 0;
++    }
++    DynArray<wchar_t, 256> buffer;
++    wchar_t* widePath = buffer.PushArr( length );
++    if ( !MultiByteToWideChar( CP_UTF8, MB_ERR_INVALID_CHARS, filepath, -1, widePath, length ) ) {
++        return 0;
++    }
+ #if defined(_MSC_VER) && (_MSC_VER >= 1400 ) && (!defined WINCE)
+     FILE* fp = 0;
+-    const errno_t err = fopen_s( &fp, filepath, mode );
++    const errno_t err = _wfopen_s( &fp, widePath, mode );
+     if ( err ) {
+         return 0;
+     }
+ #else
+-    FILE* fp = fopen( filepath, mode );
++    FILE* fp = _wfopen( widePath, mode );
+ #endif
+     return fp;
+@@ -2278,4 +2288,4 @@ XMLError XMLDocument::LoadFile( const char* filename )
+     Clear();
+-    FILE* fp = callfopen( filename, "rb" );
++    FILE* fp = callfopen( filename, L"rb" );
+     if ( !fp ) {
+         SetError( XML_ERROR_FILE_NOT_FOUND, 0, "filename=%s", filename );
+@@ -2364,5 +2374,5 @@ XMLError XMLDocument::SaveFile( const char* filename, bool compact )
+     }
+
+-    FILE* fp = callfopen( filename, "w" );
++    FILE* fp = callfopen( filename, L"w" );
+     if ( !fp ) {
+         SetError( XML_ERROR_FILE_COULD_NOT_BE_OPENED, 0, "filename=%s", filename );
