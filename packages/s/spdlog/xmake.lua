@@ -40,7 +40,7 @@ package("spdlog")
     add_configs("tls",             {description = "Allow spdlog to using thread local storage.", default = true, type = "boolean"})
     add_configs("thread_id",       {description = "Allow spdlog to querying the thread id on each log call if thread id is not needed.", default = true, type = "boolean"})
 
-    if is_plat("windows") then
+    if is_plat("windows", "mingw") then
         add_configs("wchar",  {description = "Support wchar api.", default = false, type = "boolean"})
         add_configs("wchar_filenames",  {description = "Support wchar filenames.", default = false, type = "boolean"})
         add_configs("wchar_console",  {description = "Support wchar output to console.", default = false, type = "boolean"})
