@@ -1,0 +1,22 @@
+--- a/httplib.h
++++ b/httplib.h
+@@ -6598,12 +6598,18 @@
+   // Resolve junctions and symlinks, as realpath() does
+   auto wpath = u8string_to_wstring(path);
+   if (wpath.empty()) { return false; }
+-
++#if defined(__MINGW32__) && _WIN32_WINNT < 0x0602
++  auto h = ::CreateFileW(wpath.c_str(), 0,
++                         FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
++                         nullptr, OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS,
++                         nullptr);
++#else
+   CREATEFILE2_EXTENDED_PARAMETERS params{};
+   params.dwSize = sizeof(params);
+   params.dwFileFlags = FILE_FLAG_BACKUP_SEMANTICS; // Needed to open a directory
+   auto h = ::CreateFile2(wpath.c_str(), 0,
+                          FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
+                          OPEN_EXISTING, &params);
++#endif
+   if (h == INVALID_HANDLE_VALUE) { return false; }
+   auto guard = scope_exit([&]() { ::CloseHandle(h); });
