@@ -1,0 +1,12 @@
+--- a/Parser/input_fifo.c
++++ b/Parser/input_fifo.c
+@@ -31,7 +31,7 @@
+ /* TODO TODO Alleviate the writing
+    directly call with self for all functions, except Close
+ */
+ 
+-static int readline_InputFifo(Input* in, char *line, int size)
++static long readline_InputFifo(Input* in, char *line, int size)
+ {
+ 	return( readline_Fifo((Fifo*) in->self,line,size) );
+ }

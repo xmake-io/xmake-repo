@@ -1,0 +1,11 @@
+--- a/Misc/common.h
++++ b/Misc/common.h
+@@ -39,7 +39,7 @@
+ #endif
+ 
+ /* The Dll version is based on the library one -> export DLL functions */
+-#ifdef DLL
++#ifdef MBROLA_DLL
+ # include "windows.h"
+ # define LIBRARY
+ # define DLL_EXPORT WINAPI
