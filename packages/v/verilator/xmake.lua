@@ -39,6 +39,7 @@ package("verilator")
             package:add("deps", "bison")
             package:add("deps", "python 3.x", {kind = "binary"})
         end
+        package:mark_as_pathenv("VERILATOR_ROOT")
     end)
 
     on_fetch(function (package, opt)
@@ -49,8 +50,6 @@ package("verilator")
 
     on_install(function (package)
         import("package.tools.cmake")
-
-        package:mark_as_pathenv("VERILATOR_ROOT")
         package:addenv("VERILATOR_ROOT", ".")
 
         if is_subhost("msys") then
