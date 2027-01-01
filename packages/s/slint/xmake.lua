@@ -34,8 +34,7 @@ package("slint")
         elseif package:is_plat("windows") then
             table.insert(configs, "-DCMAKE_RC_COMPILER=rc")
         end
-        local builddir = path.join(package:buildir(), package:plat() .. "_" .. package:arch())
-        import("package.tools.cmake").install(package, configs, {builddir = builddir, packagedeps = packagedeps})
+        import("package.tools.cmake").install(package, configs, {packagedeps = packagedeps})
     end)
 
     on_test(function (package)
