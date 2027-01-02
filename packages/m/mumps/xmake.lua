@@ -9,7 +9,7 @@ package("mumps")
 
     add_configs("shared", {description = "Build shared library.", default = false, type = "boolean", readonly = true})
 
-    add_deps("scotch", "openblas")
+    add_deps("gfortran", "scotch", "openblas")
     if is_plat("linux") then
         add_syslinks("pthread")
     end
