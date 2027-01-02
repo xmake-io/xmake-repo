@@ -6,6 +6,7 @@ package("proj")
     add_urls("https://download.osgeo.org/proj/proj-$(version).tar.gz")
     add_urls("https://github.com/OSGeo/PROJ/releases/download/$(version)/proj-$(version).tar.gz")
 
+    add_versions("9.9.1", "26b62002f5ab5c8b0ea77172b7dcff32e01a69b080e473f3a3b8bf2de5e23fc6")
     add_versions("9.8.1", "af5b731c145c1d13c4e3b4eeb7d167e94e845e440f71e3496b4ed8dae0291960")
     add_versions("9.8.0", "a8b493b00cf4d08b712b9e063ed5e53e2be90fcde46770e9dbd773341f378f43")
     add_versions("9.7.1", "6c097dc803c561929cdfcc46e4bf9945ea977611fb31493ad14e88edaeae260f")
@@ -33,6 +34,13 @@ package("proj")
     add_deps("nlohmann_json", {configs = {cmake = true}})
 
     on_load(function (package)
+        if package:is_cross() then
+            -- Generating proj.db requires a SQLite shell that runs on the build host.
+            -- Keep the Windows host SQLite build and its link test on the same runtime.
+            local configs = is_host("windows") and {runtimes = "MT"} or nil
+            package:add("deps", "sqlite3~cli", {host = true, private = true, configs = configs})
+        end
+
         if package:config("tiff") then
             package:add("deps", "libtiff")
         end
@@ -48,22 +56,26 @@ package("proj")
         end
     end)
 
-    on_install("!wasm and (!android or android@!windows)", function (package)
+    on_install(function (package)
         local configs = {
             "-DNLOHMANN_JSON_ORIGIN=external",
             "-DBUILD_TESTING=OFF",
             "-DPROJ_TESTS=OFF",
         }
 
-        -- windows@arm64 cann't generate proj.db
-        if package:is_plat("windows") and package:is_arch("arm64") then
-            io.replace("CMakeLists.txt", "add_subdirectory(data)", "", {plain = true})
-            table.insert(configs, "-DEMBED_RESOURCE_FILES=OFF")
+        if package:is_cross() then
+            import("lib.detect.find_tool")
+            local sqlite3 = find_tool("sqlite3")
+            assert(sqlite3, "host sqlite3 CLI is required to generate proj.db")
+            table.insert(configs, "-DEXE_SQLITE3=" .. sqlite3.program)
         end
         if package:config("curl") and (package:version():le("9.4")) then
             io.replace("src/lib_proj.cmake", "${CURL_LIBRARIES}", "CURL::libcurl", {plain = true})
         end
-        io.insert("src/filemanager.cpp", 1, "#include <cstdint>")
+        -- GCC 15.1 on Windows needs <cstdint> for uint32_t (OSGeo/PROJ#4473, backported in OSGeo/PROJ#4478).
+        if package:version():ge("8.2") and package:version():lt("9.6.1") then
+            io.insert("src/filemanager.cpp", 1, "#include <cstdint>")
+        end
 
         table.insert(configs, "-DCMAKE_BUILD_TYPE=" .. (package:is_debug() and "Debug" or "Release"))
         table.insert(configs, "-DBUILD_SHARED_LIBS=" .. (package:config("shared") and "ON" or "OFF"))
