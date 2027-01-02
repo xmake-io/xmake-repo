@@ -47,22 +47,32 @@ function _find_library(package, opt)
         return false
     end
 
+    local stable_abi = package:config("stable_abi")
+    if stable_abi == 0 then
+        stable_abi = nil
+    end
+
     -- find library and header
     local exepath = path.directory(program)
     local link = nil
     local libpath = nil
     local includepath = nil
     if package:is_plat("windows") then
-        link = format("python" .. table.concat(table.slice(version:split("%."), 1, 2), ""))
+        link = stable_abi and "python3" or format("python" .. table.concat(table.slice(version:split("%."), 1, 2), ""))
         local out = try { function () return os.iorunv(program, { "-c", "import sys; print(sys.base_prefix, end='')" }) end }
         libpath = find_library(link, { exepath, out }, { suffixes = { "libs" } })
         linkdirs = {}
         includepath = find_path("Python.h", { exepath, out }, { suffixes = { "include" } })
     else
         local pyver = table.concat(table.slice(version:split("%."), 1, 2), ".")
-        link = format("python" .. pyver)
+        if stable_abi and package:is_plat("mingw", "msys", "cygwin") then
+            link = "python3"
+        else
+            link = format("python" .. pyver)
+        end
         local out = try { function () return os.iorunv(program, { "-c", "import sys; print(sys.base_prefix, end='')" }) end }
-        libpath = find_library(link, { path.directory(exepath), out }, { suffixes = { "lib", "lib64", "lib/x86_64-linux-gnu" } })
+        local suffixes = stable_abi and { "lib", "lib64", "libs", "lib/x86_64-linux-gnu" } or { "lib", "lib64", "lib/x86_64-linux-gnu" }
+        libpath = find_library(link, { path.directory(exepath), out }, { suffixes = suffixes })
         includepath = find_path("Python.h", { path.directory(exepath), out }, { suffixes = { "include/python" .. pyver } })
     end
 
@@ -73,6 +83,22 @@ function _find_library(package, opt)
         version = version,
         includedirs = includepath
     }
+
+    if stable_abi then
+        result.defines = ("Py_LIMITED_API=0x%08X"):format(stable_abi)
+        if package:is_plat("macosx") then
+            result.shflags = "-undefined dynamic_lookup"
+        end
+        if package:is_plat("windows", "mingw", "msys", "cygwin") then
+            if libpath then
+                result.links = libpath.link
+                result.linkdirs = libpath.linkdir
+                return result
+            end
+            return false
+        end
+        return result
+    end
 
     if package:config("headeronly") then
         return result

@@ -84,6 +84,7 @@ package("python")
     end
 
     add_configs("headeronly", {description = "Use header only version.", default = false, type = "boolean"})
+    add_configs("stable_abi", {description = "Use the Python stable ABI with the given version (e.g. 0x030C0000).", default = 0, type = "number"})
 
     if not is_plat(os.host()) or not is_arch(os.arch()) then
         set_kind("binary")
@@ -104,6 +105,12 @@ package("python")
         package:addenv("PYTHONPATH", PYTHONPATH)
         package:addenv("PATH", "bin")
         package:addenv("PATH", "Scripts")
+
+        local stable_abi = package:config("stable_abi")
+        if stable_abi and stable_abi > 0 and not package:is_binary() then
+            package:add("defines", ("Py_LIMITED_API=0x%08X"):format(stable_abi))
+            package:set("links", "python3")
+        end
     end)
 
     on_load("@macosx", "@linux", "@bsd", function (package)
@@ -132,7 +139,14 @@ package("python")
         package:addenv("PATH", "bin")
         package:addenv("PATH", "Scripts")
 
-        if package:config("headeronly") then
+        local stable_abi = package:config("stable_abi")
+        if stable_abi and stable_abi > 0 and not package:is_binary() then
+            package:add("defines", ("Py_LIMITED_API=0x%08X"):format(stable_abi))
+            package:set("links", "")
+            if package:is_plat("macosx") then
+                package:add("shflags", "-undefined dynamic_lookup", {force = true})
+            end
+        elseif package:config("headeronly") then
             package:set("links", "")
         end
     end)
