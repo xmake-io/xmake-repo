@@ -25,6 +25,7 @@ package("libxss")
     on_install("macosx", "linux", "bsd", "cross", function (package)
         local configs = {"--sysconfdir=" .. package:installdir("etc"),
                          "--localstatedir=" .. package:installdir("var"),
+                         "--libdir=" .. package:installdir("lib"),
                          "--disable-dependency-tracking",
                          "--disable-silent-rules"}
         table.insert(configs, "--enable-static=" .. (package:config("shared") and "no" or "yes"))
