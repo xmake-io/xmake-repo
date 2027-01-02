@@ -5,7 +5,7 @@
     set_languages("c++17")
 
     target("my_ext")
-        add_rules("python.library")
+        add_rules("python.module", {soabi = false})
         add_files("src/*.cpp")
         add_packages("nanobind")
 
@@ -29,7 +29,13 @@ add_rules("mode.debug", "mode.release")
 
 -- The package recipe selects a version-compatible Python dependency, and
 -- package.tools.xmake forwards that resolved version into this port.
-add_requires("robin-map", "python")
+local python_opts = {}
+local python_system = os.getenv("NB_PYTHON_SYSTEM")
+if python_system == "true" or python_system == "false" then
+    python_opts.system = (python_system == "true")
+end
+add_requires("robin-map")
+add_requires("python", python_opts)
 
 set_languages("c++17")
 
