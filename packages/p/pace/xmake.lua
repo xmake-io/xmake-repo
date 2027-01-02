@@ -44,6 +44,7 @@ package("pace")
     add_configs("webtransport", {description = "Enable WebTransport with HTTP/3 (PACE >= 1.1.0).", default = true, type = "boolean"})
     add_configs("resource_profile", {description = "Default resource profile (PACE >= 1.2.0).", default = "throughput", values = {"throughput", "balanced", "low-memory", "low-cpu"}})
     add_configs("crypto", {description = "Select the cryptographic provider (PACE >= 1.0.0).", default = "openssl", values = {"openssl", "aws-lc", "openssl4"}})
+    add_configs("mldsa_backend", {description = "Provider for deterministic ML-DSA-65 signing (PACE >= 1.3.0).", default = "native", values = {"native", "botan"}})
     add_configs("certificate_compression", {description = "TLS 1.3 certificate compression codecs: none, or zlib, brotli and zstd separated by commas (PACE >= 1.0.0).", default = "none", type = "string"})
     add_configs("uring", {description = "Enable the Linux io_uring readiness backend (PACE >= 0.5.0).", default = false, type = "boolean"})
     add_configs("profiling", {description = "Enable intrusive per-thread stage timings.", default = false, type = "boolean"})
@@ -118,6 +119,9 @@ package("pace")
         if crypto then
             local providers = {["aws-lc"] = "aws-lc v5.12.0", openssl = "openssl3 3.5.7", openssl4 = "openssl4 4.0.3"}
             package:add("deps", providers[package:config("crypto")])
+        end
+        if crypto and package:config("mldsa_backend") == "botan" then
+            package:add("deps", "botan 3.14.0", {system = false, configs = {minimal = true, modules = {"ml_dsa", "system_rng", "hex"}}})
         end
         if tls then
             local codecs = {zlib = "zlib v1.3.2", brotli = "brotli v1.2.1", zstd = "zstd v1.5.7"}
@@ -211,6 +215,11 @@ package("pace")
         on_check(function (package)
             local quic = package:config("quic") or package:config("http3")
             local version = package:version()
+            if package:config("mldsa_backend") == "botan" then
+                assert(not version or version:ge("1.3.0"), "package(pace): mldsa_backend = botan requires PACE >= 1.3.0")
+                assert(package:config("tls") or quic or package:config("p2p") or package:config("webrtc"),
+                       "package(pace): mldsa_backend = botan requires TLS, QUIC, P2P or WebRTC")
+            end
             if package:config("resource_profile") ~= "throughput" then
                 assert(not version or version:ge("1.2.0"), "package(pace): resource profiles require PACE >= 1.2.0")
             end
@@ -333,6 +342,12 @@ package("pace")
                 io.replace("xmake/packages.lua", "{configs = openssl_configs}", "{}", {plain = true})
             end
         end
+        if package:config("mldsa_backend") == "botan" then
+            configs.mldsa_backend = "botan"
+            -- Keep the target's local name while using the same Botan package as the consumer.
+            io.replace("xmake/packages.lua", 'add_requires("pace-botan 3.14.0", {',
+                       'add_requires("botan 3.14.0", {alias = "pace-botan", ', {plain = true})
+        end
         if package:config("http_regex") then configs.http_regex = true end
         if package:config("p2p") then configs.p2p = true end
         if package:config("webrtc") then configs.webrtc = true end
@@ -357,6 +372,14 @@ package("pace")
                 }
             ]]):format(gateway)}, {configs = {languages = "c++20"}, includes = "pace/pace.hpp"}))
             return
+        end
+        if package:config("mldsa_backend") == "botan" then
+            assert(package:check_cxxsnippets({signer = [[
+                int main() {
+                    using namespace pace::crypto;
+                    return supports_mldsa65_signing(mldsa_signing::deterministic) ? 0 : 1;
+                }
+            ]]}, {configs = {languages = "c++20"}, includes = "pace/crypto/mldsa.hpp", tryrun = not package:is_cross()}))
         end
         assert(package:check_cxxsnippets({test = [[
             void test() {
